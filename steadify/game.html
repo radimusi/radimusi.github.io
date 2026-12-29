@@ -1180,16 +1180,15 @@ const FESTS=[
  {n:"Autumn Fest",w:36,pose:[10,-140,0,0,0,1],stats:["? HOURS","? STREAK","? FANS"],style:"neon"},
  {n:"Winter Fest",w:49,pose:[-30,-110,0,0,0,1],stats:["? HOURS","? STREAK","? FANS"],style:"frost"},
 ];
-const STAGENAME="STIX NOVA";
 function posterSVG(f,i,o,locked){
   const id="p"+i+(locked?"l":"");
   const ch=`<g ${locked?`filter="url(#${id}sil)"`:""}>${characterMove({...o,noShadow:1},f.pose,false)}</g>`;
   const fig=(x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*1.65}" viewBox="0 10 200 330" overflow="visible">${ch}</svg>`;
-  const word=f.n.split(" ")[0].toUpperCase();
-  const lineup=(y,c,c2)=>`<text x="150" y="${y}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="${c}" letter-spacing="1.5">${STAGENAME}</text>
+  const word=f.word||f.n.split(" ")[0].toUpperCase();
+  const lineup=(y,c,c2)=>`<text x="150" y="${y}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="${c}" letter-spacing="1.5">${escH(G.stageName.toUpperCase())}</text>
     <text x="150" y="${y+17}" text-anchor="middle" textLength="232" lengthAdjust="spacingAndGlyphs" font-family="Nunito" font-weight="900" font-size="9" fill="${c2}" letter-spacing="1.2">${f.stats.join("  ·  ")}</text>`;
   const stub=(bg,c)=>`<path d="M0 392 H300 V420 H0 Z" fill="${bg}"/><path d="M0 392 H300" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 4"/>
-    <text x="14" y="410" font-family="Nunito" font-weight="900" font-size="9" fill="${c}" letter-spacing="1.5">${f.local?"LOCAL GIG · "+f.local:"YEAR 1 · WEEK "+f.w}</text><text x="286" y="410" text-anchor="end" font-family="Nunito" font-weight="900" font-size="9" fill="${c}" letter-spacing="1.5">${f.local?"HEADLINER":"ADMIT ONE · HEADLINER"}</text>`;
+    <text x="14" y="410" font-family="Nunito" font-weight="900" font-size="9" fill="${c}" letter-spacing="1.5">${f.local?"LOCAL GIG · "+f.local:"YEAR "+(f.y||1)+" · WEEK "+f.w}</text><text x="286" y="410" text-anchor="end" font-family="Nunito" font-weight="900" font-size="9" fill="${c}" letter-spacing="1.5">${f.local?"HEADLINER":"ADMIT ONE · HEADLINER"}</text>`;
   let defs=`<filter id="${id}sil"><feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="SourceAlpha" operator="in"/></filter>`,art="";
   if(f.style==="riso"){
     defs+=`<pattern id="${id}ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#FF4F8B"/></pattern>`;
@@ -1198,7 +1197,7 @@ function posterSVG(f,i,o,locked){
       <circle cx="150" cy="215" r="74" fill="#FFD447"/><circle cx="150" cy="215" r="74" fill="none" stroke="#1F2A5A" stroke-width="3"/>
       <text x="152" y="76" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="70" fill="#FF4F8B" letter-spacing="3">${word}</text>
       <text x="149" y="73" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="70" fill="#1F2A5A" letter-spacing="3" opacity=".92">${word}</text>
-      <rect x="104" y="84" width="92" height="22" rx="3" fill="#1F2A5A"/><text x="150" y="100" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="#F4EAD5" letter-spacing="5">FEST</text>
+      <rect x="104" y="84" width="92" height="22" rx="3" fill="#1F2A5A"/><text x="150" y="100" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="#F4EAD5" letter-spacing="5">${f.sub||(f.gig?"GIG NIGHT":"FEST")}</text>
       ${fig(90,118,120)}
       <rect x="20" y="322" width="260" height="58" rx="6" fill="#F4EAD5" stroke="#1F2A5A" stroke-width="2.5"/>${lineup(355,"#1F2A5A","#FF4F8B")}
       ${stub("#1F2A5A","#F4EAD5")}`;
@@ -1211,7 +1210,7 @@ function posterSVG(f,i,o,locked){
       ${["#E04848","#FF7A3D","#FFB347","#FFE066"].map((c,k)=>`<path d="M0 ${318+k*9} Q75 ${306+k*9} 150 ${318+k*9} T300 ${318+k*9} V392 H0 Z" fill="${c}"/>`).join("")}
       <text x="150" y="64" text-anchor="middle" font-family="Bungee,Anton,sans-serif" font-size="44" fill="#2B1450" opacity=".6" transform="translate(3 3)">${word}</text>
       <text x="150" y="64" text-anchor="middle" font-family="Bungee,Anton,sans-serif" font-size="44" fill="#FFE066">${word}</text>
-      <text x="150" y="88" text-anchor="middle" font-family="Bungee,Anton,sans-serif" font-size="20" fill="#FF9AB8" letter-spacing="8">FEST</text>
+      <text x="150" y="88" text-anchor="middle" font-family="Bungee,Anton,sans-serif" font-size="20" fill="#FF9AB8" letter-spacing="8">${f.sub||(f.gig?"GIG NIGHT":"FEST")}</text>
       ${fig(92,110,116)}${lineup(362,"#2B1450","#2B1450")}${stub("#2B1450","#FFE066")}`;
   }
   if(f.style==="neon"){
@@ -1220,7 +1219,7 @@ function posterSVG(f,i,o,locked){
       ${Array.from({length:26},(_,k)=>`<circle cx="${14+k*10.9}" cy="12" r="2.6" fill="#FFD447"/><circle cx="${14+k*10.9}" cy="380" r="2.6" fill="#FFD447"/>`).join("")}
       ${Array.from({length:34},(_,k)=>`<circle cx="12" cy="${24+k*10.6}" r="2.6" fill="#FFD447"/><circle cx="288" cy="${24+k*10.6}" r="2.6" fill="#FFD447"/>`).join("")}
       <g filter="url(#${id}glow)"><text x="150" y="70" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="56" fill="none" stroke="#FF4F8B" stroke-width="2.5" letter-spacing="2">${word}</text>
-      <text x="150" y="100" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="18" fill="#3FE0D0" letter-spacing="10">FEST</text></g>
+      <text x="150" y="100" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="18" fill="#3FE0D0" letter-spacing="10">${f.sub||(f.gig?"GIG NIGHT":"FEST")}</text></g>
       ${fig(92,112,116)}<g filter="url(#${id}glow)">${lineup(340,"#FFFFFF","#3FE0D0")}</g>${stub("#FF4F8B","#141019")}`;
   }
   if(f.style==="frost"){
@@ -1228,7 +1227,7 @@ function posterSVG(f,i,o,locked){
       ${[[40,60,9],[250,90,12],[62,180,6],[238,200,8],[30,290,7],[270,300,10],[200,40,5],[110,30,6]].map(([x,y,r])=>`<path d="M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28} Z" fill="#CFE3FF"/>`).join("")}
       <ellipse cx="150" cy="318" rx="110" ry="14" fill="#2C4596"/>
       <text x="150" y="72" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="64" fill="#FFFFFF" letter-spacing="2">${word}</text>
-      <text x="150" y="98" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="18" fill="#7FB2FF" letter-spacing="10">FEST</text>
+      <text x="150" y="98" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="18" fill="#7FB2FF" letter-spacing="10">${f.sub||(f.gig?"GIG NIGHT":"FEST")}</text>
       ${fig(92,110,116)}${lineup(354,"#FFFFFF","#7FB2FF")}${stub("#7FB2FF","#1C2E6E")}`;
   }
   if(f.style==="halloween"){
@@ -1253,6 +1252,65 @@ const G=(()=>{const S=P?P.S:{};S.game=S.game||{};const g=S.game;
 function save(){if(P)P.save();}
 if(G.look)Object.assign(st,G.look);
 function persist(){}
+// ---------- songs (repertoire) from the steadify app ----------
+const songStats=()=>{try{return P&&P.songStats?P.songStats():null;}catch(e){return null;}};
+function songTitles(){
+  const s=songStats();if(!s)return[];
+  const T=(n,v,steps,req)=>{let i=0;while(i<3&&v>=steps[i])i++;const nx=steps[Math.min(i,2)];return {n,tier:["","I","II","III"][i]||undefined,got:i>0,req:req(steps[0]),next:i<3?`${["Bronze","Silver","Gold"][i]}: ${req(nx).toLowerCase()}`:"level: none, this is the top",prog:Math.min(1,v/nx)};};
+  return s.ladder.map(([k,n],i)=>({n,tier:i<3?"I":i<6?"II":"III",got:s.ready>=k,req:`${k} stage-ready ${k===1?"song":"songs"}`,next:s.ladder[i+1]?`step: ${s.ladder[i+1][1]}`:"step: none, this is the top",prog:Math.min(1,s.ready/k)}))
+    .concat([T("Road-Tested",s.gigs,[1,10,50],k=>`${k} gig ${k===1?"night":"nights"}`),T("Section Surgeon",s.fullSections,[10,40,120],k=>`${k} song sections clean at full tempo`),T("Slow Burner",s.slow,[1,5,15],k=>`${k} ${k===1?"song":"songs"} taken from 70% to stage-ready`)]);
+}
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---------- local gigs on real dates ----------
+const DAY=864e5,utc=(y,m,d)=>Date.UTC(y,m-1,d),keyOf=t=>new Date(t).toISOString().slice(0,10);
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return utc(y,n/31|0,n%31+1);};
+const satFrom=t=>t+(6-new Date(t).getUTCDay()+7)%7*DAY;
+const LOCAL=[ // name, first of the three days, poster word, small word, poster style, pose
+  ["Valentine's Unplugged",y=>utc(y,2,12),"LOVE","UNPLUGGED","sunset"],
+  ["Masopust Parade",y=>easter(y)-49*DAY,"MASOPUST","PARADE","sunset"],
+  ["St. Patrick's Pub Session",y=>utc(y,3,15),"PATRICK'S","PUB SESSION","neon"],
+  ["April Fools' Gig",y=>utc(y,3,30),"APRIL","FOOLS","riso"],
+  ["Easter Jam",y=>easter(y)-DAY,"EASTER","JAM","riso"],
+  ["Record Store Day",y=>satFrom(utc(y,4,15))-2*DAY,"RECORD","STORE DAY","neon"],
+  ["Witches' Night",y=>utc(y,4,28),"WITCHES'","NIGHT","neon"],
+  ["Fête de la Musique",y=>utc(y,6,19),"FÊTE","DE LA MUSIQUE","sunset"],
+  ["Battle of the Bands",y=>utc(y,9,1),"BATTLE","BANDS","riso"],
+  ["Oktoberfest Oompah Stage",y=>satFrom(utc(y,9,16)),"OOMPAH","OKTOBERFEST","sunset"],
+  ["Halloween Bash",y=>utc(y,10,29),"HALLOWEEN","BASH","halloween"],
+  ["Christmas Market Stage",y=>utc(y,12,20),"XMAS","MARKET","frost"],
+  ["New Year's Eve Party",y=>utc(y,12,29),"NEW YEAR","PARTY","neon"]];
+const GIGMIN=30;
+function localGigs(){ // every gig from last year to next year, with the practice that counted
+  const by={};(P?P.LOGS():[]).forEach(l=>{by[l.date]=(by[l.date]||0)+(l.totalSec||0);});
+  const now=P&&P.today?P.today():keyOf(Date.now()-new Date().getTimezoneOffset()*6e4),t=Date.parse(now),y0=+now.slice(0,4),first=Object.keys(by).sort()[0],yf=first?Math.min(+first.slice(0,4),y0-1):y0-1,L=[];
+  for(let y=yf;y<=y0+1;y++)LOCAL.forEach(([n,from,word,sub,style],k)=>{const a=from(y),ds=[0,1,2].map(i=>a+i*DAY),sec=ds.map(d=>by[keyOf(d)]||0),ok=sec.filter(s=>s>=GIGMIN*60).length,f=d=>new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}),x=f(a),z=f(ds[2]);
+    L.push({n,word,sub,style,k,a,z:ds[2],ok,today:(by[now]||0),sec,left:Math.round((a-t)/DAY),on:t>=a&&t<=ds[2],over:t>ds[2],day:Math.round((t-a)/DAY)+1,since:Math.round((t-ds[2])/DAY),got:ok>=2,dates:x.split(" ")[0]===z.split(" ")[0]?x+"–"+z.split(" ")[1]:x+" – "+z});});
+  return L.sort((p,q)=>p.a-q.a);
+}
+const BIG=[[10,"Spring Fest"],[23,"Summer Fest"],[36,"Autumn Fest"],[49,"Winter Fest"]];
+function festDays(){const by={};(P?P.LOGS():[]).forEach(l=>{by[l.date]=(by[l.date]||0)+(l.totalSec||0);});return Object.keys(by).sort().map(k=>by[k]);}
+function festPosters(){const D=festDays(),out=[];for(let y=0;y*52<D.length;y++)BIG.forEach(([w,n])=>{const s=[0,1,2].map(i=>D[y*52+w-1+i]||0),ok=s.filter(x=>x>=GIGMIN*60).length;if(ok>=2)out.unshift({...FESTS.find(f=>f.n===n),w,y:y+1,stats:[ok+" OF 3 DAYS",Math.round(s.reduce((a,b)=>a+b,0)/60)+" MIN PLAYED","YEAR "+(y+1)]});});return out;}
+function nextFest(){const w=festDays().length%52+1,f=BIG.find(x=>x[0]+2>=w);return {n:f[1],on:w>=f[0],in:f[0]-w};}
+const SLOT=c=>["Breakfast Slot","Side Tent","Afternoon Main Stage","Golden Hour","Before the Headliner","Headliner"][c<=4?0:c<=6?1:c<=9?2:c<=11?3:c===12?4:5];
+function gigLine(g){
+  if(g.over)return g.got?"You played it. The flyer is in Backstage.":`Missed this time (${g.ok} of 2 days). It comes back next year.`;
+  if(!g.on)return (g.left===1?"Starts tomorrow":`In ${g.left} days`);
+  const m=Math.floor(g.today/60);return g.got?"You did it! The flyer is in Backstage.":`On now, day ${g.day} of 3 · ${g.ok} of 2 days done · today ${Math.min(m,GIGMIN)} / ${GIGMIN} min`;
+}
+const flyers=()=>localGigs().filter(g=>g.got).reverse().map(g=>({n:g.word,word:g.word,sub:g.sub,style:g.style,local:g.dates.toUpperCase(),pose:g.k%2?[140,-140,0,0,0,1]:[10,-140,0,0,0,1],stats:[g.ok+" OF 3 NIGHTS",Math.round(g.sec.reduce((a,b)=>a+b,0)/60)+" MIN PLAYED",String(new Date(g.a).getUTCFullYear())]}));
+const tierTitle=(n,v,steps,req)=>{let i=0;while(i<3&&v>=steps[i])i++;const nx=steps[Math.min(i,2)];return {n,tier:["","I","II","III"][i]||undefined,got:i>0,req:req(steps[0]),next:i<3?`${["Bronze","Silver","Gold"][i]}: ${req(nx)}`:"level: none, this is the top",prog:Math.min(1,v/nx)};};
+function practiceTitles(){ // from the practice log of the current instrument
+  const L=P?P.LOGS():[],ex={};((P&&P.S.exercises)||[]).forEach(e=>{ex[e.id]=e;});
+  const days=f=>new Set(L.filter(f).map(l=>l.date)).size,hr=l=>new Date(l.startedAt).getHours(),tag=(...t)=>days(l=>(l.entries||[]).some(e=>(ex[e.exId]?.tags||[]).some(x=>t.includes(x)))),N=(k,s)=>`${k} ${k===1?"day":"days"} ${s}`;
+  const wk=[...new Set(L.map(l=>{const d=new Date(l.date+"T12:00Z"),w=d.getUTCDay();return w===6||w===0?Math.floor((d.getTime()/864e5+3)/7):null;}).filter(x=>x!==null))].sort((a,b)=>a-b);let best=0,run=0;wk.forEach((w,i)=>{run=i&&w===wk[i-1]+1?run+1:1;best=Math.max(best,run);});
+  const own=KIND()==="guitar"?[tierTitle("Campfire Hero",tag("strumming"),[5,20,50],k=>N(k,"with strumming")),tierTitle("Barre Chord Survivor",tag("barre chords"),[10,30,80],k=>N(k,"with barre chords")),tierTitle("Palm Mute Maniac",tag("muting"),[10,30,80],k=>N(k,"with muting"))]
+    :[tierTitle("Rudiment Nerd",tag("rudiment"),[10,25,60],k=>N(k,"with rudiments")),tierTitle("Ghost Note Whisperer",tag("ghost notes"),[10,30,80],k=>N(k,"with ghost notes"))];
+  return [tierTitle("Early Bird",days(l=>hr(l)>=4&&hr(l)<8),[5,15,40],k=>N(k,"practiced before 8 am")),tierTitle("Night Owl",days(l=>hr(l)>=22||hr(l)<4),[5,15,40],k=>N(k,"practiced after 10 pm")),
+    tierTitle("Human Metronome",L.filter(l=>(l.entries||[]).some(e=>e.bpm)).length,[10,30,100],k=>`${k} sessions at a set tempo`),...own,
+    tierTitle("Marathoner",L.filter(l=>l.totalSec>=3600).length,[1,5,20],k=>`${k} ${k===1?"session":"sessions"} of 60 minutes`),tierTitle("Weekend Warrior",best,[4,8,20],k=>`${k} weekends in a row`)];
+}
+const allTitles=()=>practiceTitles().concat(songTitles());
+const featured=()=>{const t=allTitles().filter(t=>t.got);return t.find(x=>x.n===G.title)||t[0]||null;};
 function showBackstage(){document.getElementById('stView').style.display='none';document.getElementById('bsView').style.display='block';window.renderBackstage();}
 function showStage(){document.getElementById('bsView').style.display='none';document.getElementById('stView').style.display='block';window.renderStage();window.scrollTo(0,0);}
 
@@ -1260,19 +1318,17 @@ function showStage(){document.getElementById('bsView').style.display='none';docu
 const RANKS={drums:["Pad Basher","Stick Dropper","Beat Chaser","Half-Time Cruiser","Pocket Keeper","Double-Kick Dabbler","Fill Overloader","Blast Beast","Chop Monster","Broken-Stick Legend"],
   guitar:["String Snapper","Three-Chord Wonder","Power-Chord Tourist","Pentatonic Prisoner","Chugger","Riff Runner","Solo Hog","Shredder","Sweep-Picking Menace","Melted Fretboard"]};
 const THR=[0,5,15,35,70,125,200,325,500,800],CTHR=[0,150,500,1100,2000,3200,4800,7000,10000,14000,19000,26000,35000,50000];
-const TITLES={drums:[["Early Bird","I"],["Human Metronome","I"],["Rudiment Nerd","II"]],guitar:[["Campfire Hero","I"],["Night Owl","I"]]};
-const LOCKED={drums:["Ghost Note Whisperer","Marathoner"],guitar:["Barre Chord Survivor","Palm Mute Maniac"]};
 function realData(){
   const inst=P?P.cur():{kind:"drums",name:"Drums"},kind=inst.kind,acc=(P?P.ACCENTS:{})[kind]||{g1:"#FFB347",g2:"#FF4F8B",p:"#FF7A72"};
   const logs=P?P.LOGS():[],sec=logs.reduce((a,l)=>a+(l.totalSec||0),0),hours=sec/3600,days=new Set(logs.map(l=>l.date)).size;
   let rank=0;THR.forEach((t,i)=>{if(hours>=t)rank=i;});rank=Math.min(rank,9);
-  const prog=rank<9?(hours-THR[rank])/(THR[rank+1]-THR[rank]):1,fans=Math.round(sec/60*4);
+  const prog=rank<9?(hours-THR[rank])/(THR[rank+1]-THR[rank]):1,ss=songStats(),fans=P&&P.fans?P.fans():Math.round(sec/60*4),cn=P&&P.career?P.career():null;
   let career=0;CTHR.forEach((t,i)=>{if(fans>=t)career=i;});
-  return {kind,game:!!RANKS[kind],label:inst.name,g1:acc.g1,g2:acc.g2,p:acc.p,ranks:RANKS[kind]||RANKS.drums,rank,prog,
+  if(cn)career=cn.at;
+  return {next:cn&&cn.next,kind,game:!!RANKS[kind],label:inst.name,g1:acc.g1,g2:acc.g2,p:acc.p,ranks:RANKS[kind]||RANKS.drums,rank,prog,
     hours:`${hours.toFixed(1)} h of ${THR[Math.min(rank+1,9)]} h`,career:Math.min(career,13),fans,tips:G.tips,year:Math.floor(days/52)+1,week:days%52+1,
-    titles:TITLES[kind]||[],locked:LOCKED[kind]||[]};
+    rep:ss,titles:allTitles().filter(t=>t.got).slice(0,6).map(t=>[t.n,t.tier]),locked:allTitles().filter(t=>!t.got).sort((a,b)=>b.prog-a.prog).slice(0,3).map(t=>t.n)};
 }
-const LOCAL=[["Christmas Market Stage","Dec 20–22",29],["New Year's Eve Party","Dec 29–31",38],["Valentine's Unplugged","Feb 12–14",83]];
 const CAREER=["Bedroom","Garage band","Friends' house party","Open mic","Pub gig","Club night","Van tour","Support act","Demo","Record deal","Sold-out club","Theatre tour","Arena","World tour"];
 const SEASON=w=>w>=23&&w<=35?"Summer":w>=10&&w<23?"Spring":w>=36&&w<=48?"Autumn":"Winter";
 let ui={view:null,jump:false};
@@ -1305,7 +1361,7 @@ function render(){
       <div class="pill-top">Year ${d.year} · Week ${wk} · ${SEASON(wk)}</div>
       ${view!==d.career?`<div class="pill-top r">Preview: ${CAREER[view]}</div>`:''}
       <div class="tap">Tap me · ${G.fav}</div></div>
-    <div class="row between" style="margin:12px 2px 0"><div><div class="sname" id="sname">${G.stageName} ${I('edit',16)}</div><div class="ft" style="margin:2px 0 3px">${I('star',12)} ${G.title}</div><div class="small muted">${CAREER[d.career]} · ${d.ranks[d.rank]}</div></div>
+    <div class="row between" style="margin:12px 2px 0"><div><div class="sname" id="sname">${G.stageName} ${I('edit',16)}</div><div class="ft" style="margin:2px 0 3px">${(t=>t?I('star',12)+' '+t.n:'No title yet')(featured())}</div><div class="small muted">${CAREER[d.career]} · ${d.ranks[d.rank]}</div></div>
       <div class="row" style="gap:14px"><div class="stat2">${I('fans',18)}<b>${d.fans.toLocaleString('en-US')}</b><span>Fans</span></div><div class="stat2">${I('tip',18)}<b>${d.tips}</b><span>Tips</span></div></div></div>
 
     <div class="card" style="margin-top:14px">
@@ -1315,23 +1371,29 @@ function render(){
       <div class="row between small muted" style="margin-top:6px"><span id="hrs">Next: <b style="color:var(--ink)">${d.ranks[d.rank+1]}</b></span><span>Tap for hours</span></div>
     </div>
 
+    ${d.rep?(()=>{const r=d.rep,i=r.ladder.findIndex(x=>x[0]>r.ready),nx=r.ladder[i<0?r.ladder.length-1:i],now=i<0?nx:r.ladder[i-1];return `<h2>Repertoire</h2><div class="card">
+      <div class="row between"><h3 style="font-size:20px">${now?now[1]:"No songs on stage yet"}</h3><span class="small muted">${r.ready} stage-ready</span></div>
+      <div class="line"><i style="width:${Math.min(100,r.ready/nx[0]*100)}%;background:${g}"></i></div>
+      <div class="small muted" style="margin-top:6px">${i<0?"You know them all.":`Next: <b style="color:var(--ink)">${nx[1]}</b> at ${nx[0]} ${nx[0]===1?"song":"songs"}`}</div>
+      ${r.songs.slice(0,3).map(s=>`<div class="row between" style="margin-top:10px;gap:10px"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(s.name)}</b><span class="small muted" style="white-space:nowrap">${s.st} · ${s.pct}%</span></div>`).join('')}
+      ${r.songs.length?'':'<div class="small muted" style="margin-top:8px">Add songs in Library and learn them. A song is stage-ready when you play it whole and clean at full tempo.</div>'}</div>`;})():''}
     <h2>Career</h2>
     <div class="career">${CAREER.map((c,i)=>{const done=i<d.career,cur=i===d.career,open=i<=d.career+1;return `<button class="step ${done?'done':''} ${cur?'cur':''} ${view===i?'view':''} ${open?'':'lockd'}" data-c="${i}"><span class="dot">${done?I('check',14):cur?'':(open?'':I('lock',12))}</span><span class="lbl">${c}</span></button>`;}).join('')}</div>
-    <div class="small muted" style="margin-top:6px">Next stop: <b style="color:var(--ink)">${CAREER[d.career+1]}</b> · unlocks with more fans</div>
+    <div class="small muted" style="margin-top:6px">Next stop: <b style="color:var(--ink)">${CAREER[d.career+1]}</b> · ${d.next?`${d.fans.toLocaleString('en-US')} / ${d.next.fans.toLocaleString('en-US')} fans${d.next.songs?` and ${d.next.have} / ${d.next.songs} stage-ready songs`:''}`:'unlocks with more fans'}</div>
 
     <h2>Game calendar</h2>
     <div class="card">
       <div class="row between"><b>Year ${d.year} · Week ${wk}</b><span class="small muted">1 practice day = 1 week</span></div>
       <div class="weeks">${Array.from({length:52},(_,i)=>`<i class="${i+1<wk?'past':''} ${i+1===wk?'now':''} ${FESTW.some(f=>i+1>=f[0]&&i+1<=f[0]+2)?'fest':''}"></i>`).join('')}</div>
       <div class="small muted" style="margin-top:6px"><span style="color:#FFD447">▬</span> Festivals: 4 a year, each lasts 3 practice days</div>
-      <div class="festcard">${I('flag',20)}<div><b>${inFest?nf[1]+" is on!":nf[1]+" in "+fest+" practice days"}</b><div class="small muted">Your slot: <b style="color:var(--ink)">Breakfast Slot</b> · play 2 of the 3 festival days (30 min each) to get the poster</div></div></div>
+      <div class="festcard">${I('flag',20)}<div><b>${inFest?nf[1]+" is on!":nf[1]+" in "+fest+" practice days"}</b><div class="small muted">Your slot: <b style="color:var(--ink)">${SLOT(d.career)}</b> · play 2 of the 3 festival days (30 min each) to get the poster</div></div></div>
     </div>
 
     <h2>Local gigs</h2>
     <div class="card">
       <b>Small festivals on real dates</b>
-      ${LOCAL.map(([n,dt,days],i)=>`<div class="lg ${i===0?'next':''}"><div class="lgd">${dt}</div><div style="flex:1"><b>${n}</b><div class="small muted">${i===0?`In ${days} days · play 2 of the 3 days (30 min each)`:`In ${days} days`}</div></div>${i===0?I('flag',18):''}</div>`).join('')}
-      <div class="small muted" style="margin-top:8px">Each one gives a flyer for your Backstage. Missed it? It comes back next year.</div>
+      ${(()=>{const L=localGigs(),last=L.filter(x=>x.over&&x.since<=14).slice(-1),nx=L.filter(x=>!x.over).slice(0,3);return nx.concat(last).map((x,i)=>`<div class="lg ${i===0?'next':''}" ${x.over&&!x.got?'style="opacity:.6"':''}><div class="lgd">${x.dates}</div><div style="flex:1"><b>${x.n}</b><div class="small muted">${gigLine(x)}</div></div>${i===0?I('flag',18):x.got?I('check',18):''}</div>`).join('');})()}
+      <div class="small muted" style="margin-top:8px">Practice at least 30 minutes on 2 of the 3 days and you get its flyer for your Backstage. Missed it? It comes back next year.</div>
     </div>
 
     <h2>Titles</h2>
@@ -1352,6 +1414,7 @@ function render(){
 }
 
 window.renderStage=render;
+window.addEventListener('load',()=>{try{if(P&&P.takePosters&&P.takePosters()){showBackstage();window.openPosters();}}catch(e){}});
 })();
 (function(){
 // ---------- Backstage UI ----------
@@ -1438,15 +1501,9 @@ const GEARS={drums:[["Starter kit"],["New heads"],["Crash cymbal"],["Rack tom"],
 const GEARL=()=>GEARS[KIND()==="guitar"?"guitar":"drums"];
 const POSTERS_OLD=[{n:"Spring Fest",w:10,got:true,c1:"#FFB347",c2:"#FF4F8B"},{n:"Summer Fest",w:23,c1:"#FFD447",c2:"#FF7A3D"},{n:"Autumn Fest",w:36,c1:"#E0703B",c2:"#8A3A6E"},{n:"Winter Fest",w:49,c1:"#7FB2FF",c2:"#5A4BD6"}];
 const MEDAL={I:["Bronze","#D08A4E"],II:["Silver","#C9CDD6"],III:["Gold","#FFD447"]};
-const TITLES=[
- {n:"Early Bird",tier:"I",got:true,req:"Practise before 8 am on 5 days",next:"Silver: 15 days",prog:.47},
- {n:"Human Metronome",tier:"I",got:true,req:"10 sessions with the click on",next:"Silver: 30 sessions",prog:.6},
- {n:"Rudiment Nerd",tier:"II",got:true,req:"Rudiments on 25 days",next:"Gold: 60 days",prog:.3},
- {n:"Ghost Note Whisperer",req:"Ghost-note exercises on 10 days",prog:.4},
- {n:"Marathoner",req:"One 60-minute session",prog:.75},
- {n:"Weekend Warrior",req:"Practise 8 weekends in a row",prog:.12},
-];
 let ui={pside:"R",tplace:"la",ptype:"lobe",tab:"Look",cat:"hair",zoom:true,zoomAuto:true,try:null,move:G.fav,fav:G.fav,gear:0,title:G.title};
+const gigFest=g=>{const n=g.songs.length,k=[...g.id].reduce((a,c)=>a+c.charCodeAt(0),0),d=new Date(g.date+"T12:00"),S5=["riso","sunset","neon"];return {n:g.venue,gig:1,local:d.toLocaleDateString("en-US",{month:"short",day:"numeric"}).toUpperCase(),pose:k%2?[140,-140,0,0,0,1]:[10,-140,0,0,0,1],stats:[n+" SONGS",g.songs.filter(x=>x.r===3).length+" NAILED","+"+g.fans+" FANS"],style:S5[k%3]};};
+const gigPosters=()=>{try{return P&&P.gigs?P.gigs().filter(g=>g.poster).reverse().map(gigFest):[];}catch(e){return [];}};
 const TABS=["Look","Moves","Gear","Posters","Titles"];
 
 function _unused(){}
@@ -1532,19 +1589,20 @@ function gearPanel(){
     return `<button class="th gear ${i===ui.gear?"on":""} ${s&&s.u?"lockd":""}" data-gear="${i}"><div class="gph">${I('gear',30)}</div><span class="tl">${n}</span>${badge(key)}</button>`;}).join("");
   return `<div class="sub">${KIND()==="guitar"?"Guitar":"Drums"} gear</div><div class="thumbs" id="thumbs">${g}</div><div class="buy"><div>${I('gear',18)}<div><b>${KIND()==="guitar"?"Starter guitar":"Starter kit"}</b><span>${KIND()==="guitar"?"A beat-up S-style. Upgrades come one by one.":"Beat-up kick, snare and hi-hat. Upgrades come one by one."}</span></div></div></div>`;
 }
+window.openPosters=()=>{ui.tab='Posters';ui.zoom=false;ui.poster=gigPosters().length?1000:null;render();};
 function postersPanel(){
-  const got=FESTS.map((f,i)=>[f,i]).filter(([f])=>f.got||TEST_MODE);
+  const GP=gigPosters(),FL=flyers(),BF=festPosters(),NF=nextFest();
   return `<div class="scroll"><p class="muted small" style="margin:2px 2px 12px">Posters from the big festivals and flyers from local gigs, with you as the headliner. Tap one to see it big.</p>
-  <div class="pgrid">${got.map(([f,i])=>`<button class="poster" data-poster="${i}">${posterSVG(f,i,st,false)}</button>`).join("")}</div>
-  <div class="nextfest">${I('star',16)}<div><b>Next festival in 9 weeks</b><span>Its poster stays a secret until you play there.</span></div></div></div>
-  ${ui.poster!=null?`<div class="pmodal" data-act="closeposter"><div class="pbig">${posterSVG(FESTS[ui.poster],ui.poster+10,st,false)}</div><div class="small muted" style="margin-top:10px">Tap anywhere to close</div></div>`:""}`;
+  ${GP.length?`<div class="sub" style="margin:0 0 10px">Gig nights</div><div class="pgrid" style="margin-bottom:18px">${GP.map((f,i)=>`<button class="poster" data-poster="${1000+i}">${posterSVG(f,1000+i,st,false)}</button>`).join("")}</div>`:''}${FL.length?`<div class="sub" style="margin:0 0 10px">Local gigs</div><div class="pgrid" style="margin-bottom:18px">${FL.map((f,i)=>`<button class="poster" data-poster="${2000+i}">${posterSVG(f,2000+i,st,false)}</button>`).join("")}</div>`:''}${BF.length?`<div class="sub" style="margin:0 0 10px">Festivals</div><div class="pgrid">${BF.map((f,i)=>`<button class="poster" data-poster="${3000+i}">${posterSVG(f,3000+i,st,false)}</button>`).join("")}</div>`:''}${GP.length||FL.length||BF.length?'':'<div class="card" style="margin-bottom:12px"><b>No posters yet</b><div class="small muted" style="margin-top:4px">Play a gig, or practice at least 30 minutes on 2 of the 3 days of a festival, and its poster hangs here.</div></div>'}
+  <div class="nextfest">${I('star',16)}<div><b>${NF.on?NF.n+' is on now':`${NF.n} in ${NF.in} practice ${NF.in===1?'day':'days'}`}</b><span>Its poster stays a secret until you play there.</span></div></div></div>
+  ${ui.poster!=null?`<div class="pmodal" data-act="closeposter"><div class="pbig">${posterSVG(ui.poster>=3000?BF[ui.poster-3000]:ui.poster>=2000?FL[ui.poster-2000]:ui.poster>=1000?GP[ui.poster-1000]:FESTS[ui.poster],ui.poster+5000,st,false)}</div><div class="small muted" style="margin-top:10px">Tap anywhere to close</div></div>`:""}`;
 }
 function titlesPanel(){
-  const got=TITLES.filter(t=>t.got),lock=TITLES.filter(t=>!t.got);
+  const ALL=allTitles(),FT=featured(),got=ALL.filter(t=>t.got),lock=ALL.filter(t=>!t.got);
   return `<div class="scroll">
-   <div class="card row" style="gap:12px"><div class="ava"><svg viewBox="18 14 164 164">${character({...st,noShadow:1},false)}</svg></div><div><div style="font-weight:900;font-size:19px">Stix Nova</div><div class="ft" style="color:${MEDAL[TITLES.find(t=>t.n===ui.title).tier][1]}">${I('star',12)} ${ui.title}</div></div></div>
-   <p class="muted small" style="margin:10px 2px 6px">Your featured title is shown under your stage name. Tap one to feature it.</p>
-   ${got.map(t=>`<button class="trow ${t.n===ui.title?"on":""}" data-title="${t.n}"><span class="medal" style="color:${MEDAL[t.tier][1]}">${I('star',20)}</span><div><b>${t.n} <i class="mt" style="color:${MEDAL[t.tier][1]}">${MEDAL[t.tier][0]}</i></b><span>Next ${t.next}</span><i class="pb"><i style="width:${t.prog*100}%"></i></i></div>${t.n===ui.title?I('check',18):""}</button>`).join("")}
+   <div class="card row" style="gap:12px"><div class="ava"><svg viewBox="18 14 164 164">${character({...st,noShadow:1},false)}</svg></div><div><div style="font-weight:900;font-size:19px">${escH(G.stageName)}</div><div class="ft" style="color:${FT?MEDAL[FT.tier][1]:'var(--muted)'}">${FT?I('star',12)+' '+FT.n:'No title yet'}</div></div></div>
+   <p class="muted small" style="margin:10px 2px 6px">${got.length?'Your featured title is shown under your stage name. Tap one to feature it.':'Titles come from your own practice. You have none yet, and the first ones are close.'}</p>
+   ${got.map(t=>`<button class="trow ${t.n===FT?.n?"on":""}" data-title="${t.n}"><span class="medal" style="color:${MEDAL[t.tier][1]}">${I('star',20)}</span><div><b>${t.n} <i class="mt" style="color:${MEDAL[t.tier][1]}">${MEDAL[t.tier][0]}</i></b><span>Next ${t.next}</span><i class="pb"><i style="width:${t.prog*100}%"></i></i></div>${t.n===FT?.n?I('check',18):""}</button>`).join("")}
    <div class="sub" style="margin-top:14px">Still to earn</div>
    ${lock.map(t=>`<div class="trow lockd"><span class="lv">${I('lock',12)}</span><div><b>${t.n}</b><span>${t.req}</span><i class="pb"><i style="width:${t.prog*100}%"></i></i></div></div>`).join("")}
   </div>`;
@@ -1592,7 +1650,7 @@ function bind(){
   S.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ui.move=b.dataset.move;render();});
   S.querySelectorAll('[data-gear]').forEach(b=>b.onclick=()=>{ui.gear=+b.dataset.gear;render();});
   S.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>{ui.poster=+b.dataset.poster;render();});
-  S.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{ui.title=b.dataset.title;render();});
+  S.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{ui.title=G.title=b.dataset.title;save();render();});
   S.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.act;
     if(a==="back"){showStage();return;}
     if(a==="zoom")ui.zoom=!ui.zoom;
