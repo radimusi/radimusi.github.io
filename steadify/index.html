@@ -1961,11 +1961,12 @@ async function seedSongs() { // the chat preview carries the user's notefy songs
   try { const j = await (await fetch('songs.json')).json(); const n = await importSongs(j.songs, inst.id); S.settings.songsSeeded = true; save(); if (n) { toast(`${n} songs added from Notefy`); if (['today', 'library'].includes(current)) render(); } } catch (e) { }
 }
 /* ----- the built-in song pack: part of the app, put into the library by itself once for each instrument. On the web it is encrypted, so it asks for the code once ----- */
-const PACK_V = 1, PACK_N = { drums: 927, guitar: 457 }; let packBusy = null;
+const PACK_V = 1, PACK_N = { drums: 927, guitar: 457 }; let packBusy = null, packWeb = false; // packWeb: the open pack is not here, only the locked one
 const packLeft = () => S.instruments.filter(i => PACK_N[i.kind] && (S.settings.packs || {})[i.id] !== PACK_V);
 const packCode = c => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 async function packRead(code) {
-  if (NF_PREVIEW) return (await (await fetch('songpack.json')).json()).songs;
+  try { const o = await fetch('songpack.json'), l = o.ok && (await o.json()).songs; if (l) return l; } catch (e) { }
+  packWeb = true; if (!code) throw new Error('none');
   const r = await fetch('songs.pack'); if (!r.ok) throw new Error('net'); const b = new Uint8Array(await r.arrayBuffer());
   const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 400000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(packCode(code)), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   let z; try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)); } catch (e) { throw new Error('code'); }
@@ -1983,13 +1984,13 @@ function packAdd(list, inst) {
   (S.settings.packs ||= {})[inst.id] = PACK_V; return n;
 }
 function packSongs(code = S.settings.packCode) {
-  if (packBusy) return packBusy; if (!S.settings.onboarded || !packLeft().length || !NF_PREVIEW && !code) return Promise.resolve('');
+  if (packBusy) return packBusy; if (!S.settings.onboarded || !packLeft().length) return Promise.resolve('');
   return packBusy = (async () => {
-    try { const l = await packRead(code); let n = 0; for (const i of packLeft()) n += packAdd(l, i); if (!NF_PREVIEW) S.settings.packCode = packCode(code); save(); if (n) toast(`${n} songs added`); if (['today', 'library'].includes(current) && !$('#sheet')) render(); return 'ok'; }
-    catch (e) { return e.message === 'code' ? 'code' : 'net'; } finally { packBusy = null; }
+    try { const l = await packRead(code); let n = 0; for (const i of packLeft()) n += packAdd(l, i); if (packWeb) S.settings.packCode = packCode(code); save(); if (n) toast(`${n} songs added`); if (['today', 'library'].includes(current) && !$('#sheet')) render(); return 'ok'; }
+    catch (e) { if (e.message === 'code' && S.settings.packCode) { delete S.settings.packCode; save(); } if (['none', 'code'].includes(e.message) && current === 'library' && !$('#sheet') && !$('#packIn')) render(); return ['none', 'code'].includes(e.message) ? e.message : 'net'; } finally { packBusy = null; }
   })();
 }
-const packCard = () => NF_PREVIEW || S.settings.packCode || !packLeft().some(i => i.id === cur().id) ? '' : `<div class="card" style="margin-bottom:12px"><b>${PACK_N[cur().kind]} songs with notes</b><div class="small muted" style="margin:4px 0 10px">They are part of the app. Enter your code once to open them.</div><div class="row"><input class="input grow" id="packIn" placeholder="Code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="btn primary" data-a="packOpen">Open</button></div></div>`;
+const packCard = () => !packWeb || S.settings.packCode || !packLeft().some(i => i.id === cur().id) ? '' : `<div class="card" style="margin-bottom:12px"><b>${PACK_N[cur().kind]} songs with notes</b><div class="small muted" style="margin:4px 0 10px">They are part of the app. Enter your code once to open them.</div><div class="row"><input class="input grow" id="packIn" placeholder="Code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="btn primary" data-a="packOpen">Open</button></div></div>`;
 A.packOpen = async el => { const c = $('#packIn')?.value; if (!packCode(c)) return toast('Enter the code'); el.disabled = true; el.textContent = 'Opening…'; const r = await packSongs(c); if (r !== 'ok') { toast(r === 'code' ? 'That code is not right' : 'No connection, try again'); el.disabled = false; el.textContent = 'Open'; } };
 /* ----- how well a song is known ----- */
 const PLAIN_LV = [[1, 'Learning', 30], [2, 'Getting there', 65], [3, 'Stage-ready', 95]]; // songs without notes: you say yourself how well you know them
@@ -2640,7 +2641,7 @@ const CHORDS = { G: '320003', C: 'x32010', D: 'xx0232', Em: '022000', Dm7: 'x575
 const HH8 = 'x.x.x.x.x.x.x.x.', gr = (sn, kick, label) => ({ hh: HH8, sn, kick, label }), kickVar = (at, label) => gr('....X.......X...', [...'x.......x.......'].map((c, i) => i === at ? 'x' : c).join(''), label);
 const chordFrets = t => { const v = CHORDS[t]; return v.includes('.') ? v.split('.') : [...v]; };
 /* one tab token: notes [[string, fret]], the name above, hammered or not, or a chord shape */
-const tabTok = t => { const [a, name] = t.split('='), ham = /^h\d/.test(a); if (a.includes(':')) return { notes: (ham ? a.slice(1) : a).split('+').map(x => x.split(':').map(Number)), name, ham }; return CHORDS[a] ? { notes: chordFrets(a).map((c, i) => c === 'x' ? null : [6 - i, +c]).filter(Boolean), name: name || a, chord: true } : null; };
+const tabTok = t => { const [a, name] = t.split('='), ham = /^[hp]\d/.test(a) && a[0]; if (a.includes(':')) return { notes: (ham ? a.slice(1) : a).split('+').map(x => x.split(':').map(Number)), name, ham }; return CHORDS[a] ? { notes: chordFrets(a).map((c, i) => c === 'x' ? null : [6 - i, +c]).filter(Boolean), name: name || a, chord: true } : null; };
 const run = (a, b) => a.map(x => x.join(':')).join(' ');
 const SCORES = {
   ghost: { kind: 'drums', name: 'Ghost note groove', sub: 4, bars: [gr('...oX..o.o..X..o', 'x.......x.......', 'One ghost note per beat'), gr('.o.oX..o.o.oX..o', 'x.......x.......', 'More ghost notes')] },
@@ -2693,7 +2694,7 @@ function scoreSVG(e, only) {
         const k = tabTok(t);
         if (k) {
           k.notes.forEach(([q, f]) => num(x, q, f)); if (k.name) g += `<text x="${x}" y="${T - 14}" font-size="${sub === 1 && k.name.length < 6 ? 14 : 12.5}" font-weight="900" text-anchor="middle">${esc(k.name)}</text>`;
-          if (k.ham) { const y = T + (k.notes[0][0] - 1) * gap - 7, p = b.n.split(' ').slice(0, at).map((z, i) => tabTok(z)?.notes.some(n => n[0] === k.notes[0][0]) ? i : -1).filter(i => i >= 0).pop(); if (p !== undefined) { const x0 = scX(s, p); g += `<path d="M${x0 + 2},${y}q${(x - x0) / 2 - 2},-7 ${x - x0 - 4},0" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${(x0 + x) / 2}" y="${T - 6}" font-size="9" font-weight="900" text-anchor="middle">H</text>`; } }
+          if (k.ham) { const y = T + (k.notes[0][0] - 1) * gap - 7, p = b.n.split(' ').slice(0, at).map((z, i) => tabTok(z)?.notes.some(n => n[0] === k.notes[0][0]) ? i : -1).filter(i => i >= 0).pop(); if (p !== undefined) { const x0 = scX(s, p); g += `<path d="M${x0 + 2},${y}q${(x - x0) / 2 - 2},-7 ${x - x0 - 4},0" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${(x0 + x) / 2}" y="${T - 6}" font-size="9" font-weight="900" text-anchor="middle">${k.ham.toUpperCase()}</text>`; } }
           if (s.pick) g += at % 2 ? `<path d="M${x - 3.5},${T - 15}l3.5,8l3.5,-8" fill="none" stroke="currentColor" stroke-width="1.5"/>` : `<path d="M${x - 4},${T - 7}v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="${x - 4}" y="${T - 15}" width="8" height="3"/>`;
           if (k.chord && sub === 2) { const ax = x + 9 + k.name.length * 3.7; g += `<path d="M${ax},${T - 22}v11m-3.5,-3.5l3.5,3.5l3.5,-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/>`; } return;
         }
@@ -3112,6 +3113,76 @@ const NEO_EX = [
 function neoFix() {
   if (S.settings.neoFix) return; S.settings.neoFix = true;
   S.instruments.filter(i => i.kind === 'guitar').forEach(inst => { const mine = S.exercises.filter(e => e.inst === inst.id); if (mine.length) NEO_EX.forEach(([n, o]) => { if (!mine.some(e => e.name === n)) S.exercises.push(sampleEx(n, o, inst)); }); });
+  save();
+}
+/* ================= GUITAR TECHNIQUE: the counterpart of the drum fills, accents and warm-ups. "p2:5" = pull-off ================= */
+Object.assign(CHORDS, { F_b: '133211', G_b: '355433', C_b: 'x35553', Dm_b: 'x57765', E5: '022xxx', G5: '355xxx', A5: 'x022xx', D5: 'x577xx' });
+{
+  const G = (key, name, sub, bars) => { SCORES[key] = { kind: 'guitar', name, sub, bars: bars.map(b => ({ label: b[0], n: b[1] })) }; }, x = (s, n) => Array(n).fill(s).join(' ');
+  G('gSpider', 'Spider walk', 2, [['Strings 6 and 5', '6:5 5:6 6:7 5:8 5:5 6:6 5:7 6:8'], ['Strings 5 and 4', '5:5 4:6 5:7 4:8 4:5 5:6 4:7 5:8'], ['Strings 4 and 3', '4:5 3:6 4:7 3:8 3:5 4:6 3:7 4:8'], ['Strings 3 and 2', '3:5 2:6 3:7 2:8 2:5 3:6 2:7 3:8']]);
+  G('gPairs', 'Finger pairs', 4, [['Fingers 1 and 2', x('3:5 3:6', 8)], ['Fingers 1 and 3', x('3:5 3:7', 8)], ['Fingers 2 and 4', x('3:6 3:8', 8)], ['Fingers 3 and 4', x('3:7 3:8', 8)]]);
+  G('gCross', 'String crossing', 4, [['Am on D, G, B', x('4:7 3:5 2:5 3:5', 4)], ['F on G, B, e', x('3:5 2:6 1:5 2:6', 4)], ['G on D, G, B', x('4:5 3:4 2:3 3:4', 4)], ['Four strings', x('4:7 3:5 2:5 1:5', 4)]]);
+  G('gSkip', 'String skipping', 2, [['A minor pentatonic', '6:5 4:5 6:8 4:7 5:5 3:5 5:7 3:7'], ['Higher strings', '4:5 2:5 4:7 2:8 3:5 1:5 3:7 1:8'], ['And back', '1:8 3:7 1:5 3:5 2:8 4:7 2:5 4:5'], ['Lower strings', '3:7 5:7 3:5 5:5 4:7 6:8 4:5 6:5']]);
+  const P = '6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8'.split(' '), three = (l, a) => [0, 1, 2, 3].map(i => l.slice(a + i, a + i + 3).join(' ')).join(' '), Q = [...P].reverse();
+  G('gTrip3', 'Pentatonic in groups of three', 3, [['Up', three(P, 0)], ['Up, higher', three(P, 4)], ['Down', three(Q, 0)], ['Down, lower', three(Q, 4)]]);
+  G('gLegato', 'Hammer-ons and pull-offs', 3, [['Fingers 1 and 3', x('3:5 h3:7 p3:5', 4)], ['Fingers 1 and 2', x('3:5 h3:6 p3:5', 4)], ['Fingers 1 and 4', x('2:5 h2:8 p2:5', 4)], ['Across the strings', '4:5 h4:7 p4:5 3:5 h3:7 p3:5 2:5 h2:8 p2:5 1:5 h1:8 p1:5']]);
+  G('gGallop', 'Palm-muted gallop', 4, [['Low E only', x('6:0 . 6:0 6:0', 4)], ['Open up on 4', x('6:0 . 6:0 6:0', 3) + ' E5 . . .'], ['Chord on 1 and 3', 'E5 . 6:0 6:0 6:0 . 6:0 6:0 G5 . 6:0 6:0 6:0 . 6:0 6:0'], ['Four chords', 'E5 . 6:0 6:0 G5 . 6:0 6:0 A5 . 6:0 6:0 G5 . . .']]);
+  const st = c => `${c} . . . d . d u . u d u d . d u`;
+  G('gStr16', '16th-note strumming', 4, [['Em', st('Em')], ['C', st('C')], ['G', st('G')], ['D', st('D')]]);
+  G('gBarre', 'Barre chord changes', 1, [['Root on string 6', 'F_b=F d G_b=G d'], ['Root on string 5', 'C_b=C d Dm_b=Dm d'], ['Between the shapes', 'F_b=F d C_b=C d'], ['Every beat', 'Dm_b=Dm G_b=G C_b=C F_b=F']]);
+  const pick = (b, a, m, h, t) => `${b} ${m} ${h} ${m} ${a} ${m} ${h} ${t || m}`;
+  G('gFinger', 'Fingerpicking pattern', 2, [['C', pick('5:3=C', '4:2', '3:0', '2:1')], ['Am', pick('5:0=Am', '4:2', '3:2', '2:1')], ['Em', pick('6:0=Em', '4:2', '3:0', '2:0')], ['G', pick('6:3=G', '4:0', '3:0', '2:0')]]);
+  G('gLicks', 'Three blues licks in A', 2, [['Lick 1', '2:8 2:5 3:7 2:5 3:7 p3:5 4:7 .'], ['Lick 2', '3:5 h3:7 2:5 1:5 2:8 p2:5 3:7 .'], ['Lick 3', '4:5 h4:7 3:5 4:7 3:7 p3:5 4:7 .'], ['Your own', '- . . . . . . .']]);
+  G('gRiff', 'One-bar riff over open E', 2, [['Riff', '6:0 6:0 6:3 6:0 5:2 6:0 6:3 5:0'], ['Turn it around', '6:0 6:3 6:0 5:0 5:2 5:0 6:3 6:0'], ['Riff', '6:0 6:0 6:3 6:0 5:2 6:0 6:3 5:0'], ['Leave some space', '6:0 . - 6:3 5:2 . - .']]);
+}
+const TECH_EX = [
+  ['Spider walk', 'pad', [50, 100], ['fretting hand', 'accuracy', '8ths'], `Fingers 1-2-3-4 jump between two neighbouring strings, then the same pair the other way round.
+• One finger per fret, every finger stays close to the strings.
+• Strict down-up picking, even when you change the string.
+• Slow is better: a clean note is the goal, not the speed.`, 1],
+  ['Finger pairs', 'pad', [45, 90], ['fretting hand', '16ths', 'speed'], `Two fingers at a time on one string. It shows which pair is the weak one, usually 3 and 4.
+• Keep the lower finger down while the upper one plays.
+• Stop when the hand gets tight, shake it out and go on slower.
+• Give the weakest pair twice as much time.`, 1],
+  ['String crossing', 'pad', [50, 100], ['picking hand', 'alternate picking', '16ths'], `A small chord shape, one note at a time, picked strictly down-up. The left hand rests, the right hand works.
+• Keep the pick movement small, just enough to clear the string.
+• Every note equally loud, also the upstrokes.`],
+  ['String skipping', 'pad', [50, 100], ['picking hand', 'accuracy', 'scales'], `The minor pentatonic with one string left out each time.
+• The skipped string must stay silent, mute it with the fretting hand.
+• Look at the string you are going to, not the one you are leaving.`],
+  ['Pentatonic in groups of three', 'pad', [50, 100], ['scales', 'triplets', 'improvisation'], `Three notes of the A minor pentatonic, then start again one note higher. It turns a scale into something you can use in a solo.
+• Feel the first note of every triplet as the beat.
+• Down-up picking means that every other beat starts with an upstroke.`],
+  ['Hammer-ons and pull-offs', 'pad', [50, 110], ['legato', 'fretting hand', 'triplets'], `Pick only the first note of each triplet. H is a hammer-on, P is a pull-off.
+• Hammer close to the fret, pull slightly down towards the floor.
+• All three notes should be equally loud.
+• Fingers 1 and 4 are the hardest, start with them when you are fresh.`],
+  ['Palm-muted gallop', 'kit', [60, 130], ['muting', 'riffs', 'picking hand', '16ths'], `The metal gallop on the low E string, with power chords that open up.
+• The edge of the palm rests on the strings right at the bridge.
+• Lift it only for the chords, so they jump out.
+• Down on the beat, then down-up for the two quick notes.`],
+  ['16th-note strumming', 'kit', [55, 105], ['strumming', 'chords', '16ths', 'time feel'], `The hand moves in 16ths all the time, down on every 8th and up in between, and only sometimes hits the strings.
+• Never stop the hand, not even where nothing sounds.
+• Mute the strings with the left hand first and learn just the rhythm.`],
+  ['Barre chord changes', 'pad', [50, 100], ['barre chords', 'chord changes', 'chords'], `F, G, C and Dm as barre chords with the root on string 6 or 5.
+• Roll the index finger slightly to its side and keep it close to the fret.
+• Let go of the pressure between the chords, but keep the shape.
+• When the hand hurts, stop and rest.`],
+  ['Fingerpicking pattern', 'pad', [55, 110], ['arpeggios', 'picking hand', 'chords'], `One pattern through four open chords. The thumb plays the bass, index and middle finger the G and B strings.
+• Hold the whole chord, let the notes ring into each other.
+• The bass note is the loudest.`],
+  ['Three blues licks in A', 'kit', [60, 120], ['licks', 'improvisation', 'legato'], `Three short licks from the A minor pentatonic, and an empty bar for your own answer.
+• Learn one lick by heart before you go to the next.
+• Add vibrato to the last note.
+• In the fourth bar play anything, just come back on the one.`],
+  ['One-bar riff over open E', 'kit', [60, 130], ['riffs', 'time feel', 'muting'], `A riff between the open E string and the A string.
+• The rests matter as much as the notes, stop the strings with both hands.
+• Try it with all downstrokes, then down-up.`],
+].map(([name, where, [a, b], tags, notes, warm]) => [name, { where, tags, startBpm: a, targetBpm: b, notes, ...(warm ? { warmup: true } : {}) }]);
+/* once into every guitar library that is already in use */
+function techFix() {
+  if (S.settings.techFix) return; S.settings.techFix = true;
+  S.instruments.filter(i => i.kind === 'guitar').forEach(inst => { const mine = S.exercises.filter(e => e.inst === inst.id); if (mine.length) TECH_EX.forEach(([n, o]) => { if (!mine.some(e => e.name === n)) S.exercises.push(sampleEx(n, o, inst)); }); });
   save();
 }
 /* ================= LISTEN: any exercise with notes, played by notefy's own sounds in a hidden notefy ================= */
@@ -4467,9 +4538,9 @@ document.addEventListener('visibilitychange', () => {
 /* ================= STAGE (motivation game, test version) ================= */
 const coachTab = () => cur()?.kind === 'drums';
 ICONS.wave ||= '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>';
-VIEWS.coach = () => `<iframe class="game-frame" id="coachFrame" src="coach.html?v=2.42" allow="microphone; autoplay; clipboard-write; web-share; screen-wake-lock" title="Coach"></iframe>`;
+VIEWS.coach = () => `<iframe class="game-frame" id="coachFrame" src="coach.html?v=2.44" allow="microphone; autoplay; clipboard-write; web-share; screen-wake-lock" title="Coach"></iframe>`;
 VIEWS.coach.after = () => { if (Metro.on) Metro.stop(); const f = $('#coachFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.title.includes('coach')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Coach</h1></div><div class="empty">The file coach.html is missing next to index.html. Upload it too and Coach comes back.</div></div>'; } catch (e) { } }; };
-VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.42" title="Stage"></iframe>`;
+VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.44" title="Stage"></iframe>`;
 VIEWS.stage.after = () => { const f = $('#gameFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.getElementById('stView')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Stage</h1></div><div class="empty">The file game.html is missing next to index.html. Upload it too and Stage comes back.</div></div>'; } catch (e) { } }; };
 window.steadify = { get S() { return S; }, save: () => save(), cur: () => cur(), LOGS: () => LOGS(), songStats, career: () => careerNow(allFans()), fans: () => allFans(), gigs: () => gigs(), today: () => dayKey(), takePosters: () => { const v = UI.openPosters; UI.openPosters = false; return !!v; }, ACCENTS, switchInst: () => A.switchInst() };
 
@@ -4768,6 +4839,7 @@ const SAMPLES = {
 • Say the note name out loud before you play it.
 • Change the note each day.` }],
     ...NEO_EX,
+    ...TECH_EX,
     ['Play along with a song', { where: 'kit', tags: ['song', 'time feel'], startBpm: null, targetBpm: null, step: null, notes: `Play along with a recording you love.
 • Lock in with the drums: your strumming or riff should sit right on the groove.
 • Keep going when you miss a chord, rejoin on the next bar.
@@ -4836,7 +4908,7 @@ function addSamples(inst = cur()) {
 
 /* ================= boot ================= */
 (async function boot() {
-  await load(); noteSamples(); stepThree(); padFix(); rudFix(); fillFix(); abcFix(); neoFix();
+  await load(); noteSamples(); stepThree(); padFix(); rudFix(); fillFix(); abcFix(); neoFix(); techFix();
   applyTheme();
   // v2.0: add "Warm Up Wobble by SariDrums" once to every drums instrument that doesn't have it yet
   if (!S.settings.wobbleAdded) {
