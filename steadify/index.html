@@ -752,7 +752,7 @@ const itemTitle = it => it.songId ? (songById(it.songId)?.name || 'Removed song'
 /* ================= router & shell ================= */
 const VIEWS = {};
 const A = {}; // click actions
-const NAV = [['today', 'home', 'Today'], ['library', 'book', 'Library'], ['practice', 'target', 'Practice'], ['progress', 'chart', 'Progress'], ['stage', 'stage', 'Stage'], ['notefy', 'notefy', 'Notefy']];
+const NAV = [['today', 'home', 'Today'], ['library', 'book', 'Library'], ['practice', 'target', 'Practice'], ['progress', 'chart', 'Progress'], ['coach', 'wave', 'Coach'], ['stage', 'stage', 'Stage'], ['notefy', 'notefy', 'Notefy']];
 const NO_NAV = new Set(['song', 'session', 'onboard', 'summary', 'edit']);
 let current = 'today';
 
@@ -761,7 +761,8 @@ function render() {
   applyAccent();
   let v = location.hash.slice(1) || 'today';
   if (!S.settings.onboarded) v = 'onboard';
-  if (!VIEWS[v] || (v === 'notefy' && !nfTab())) v = 'today';
+  if (!VIEWS[v] || (v === 'notefy' && !nfTab()) || (v === 'coach' && !coachTab())) v = 'today';
+  if (v === 'coach' && current === 'coach' && $('#coachFrame')) return; // a redraw would throw away a recording
   if (v === 'exercise' && !exById(UI.exId)) v = 'library';
   if (v === 'plan' && !UI.plan) v = 'today';
   if (v === 'song' && !songById(UI.songId)) v = 'library';
@@ -784,7 +785,7 @@ function render() {
 function navHTML(v) {
   const sub = x => x === 'warmup' ? 'practice' : x;
   const root = NAVS[0]?.v, tab = NAV_TABS.includes(root) ? root : null, active = NAV_TABS.includes(v) ? v : tab || { warmup: 'practice', exercise: sub(UI.exFrom || 'library'), plan: 'today', gig: 'library', gigdone: 'library', settings: 'today' }[v] || v;
-  return `<nav class="nav"><div class="in">${NAV.filter(x => x[0] !== 'notefy' || nfTab()).map(([k, ic, l]) => `<a href="#${k}" class="${active === k ? 'on' : ''}">${icon(ic)}${l}</a>`).join('')}</div></nav>`;
+  return `<nav class="nav"><div class="in">${NAV.filter(x => x[0] === 'notefy' ? nfTab() : x[0] !== 'coach' || coachTab()).map(([k, ic, l]) => `<a href="#${k}" class="${active === k ? 'on' : ''}">${icon(ic)}${l}</a>`).join('')}</div></nav>`;
 }
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 function openSheet(html, after) {
@@ -3916,7 +3917,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= STAGE (motivation game, test version) ================= */
-VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.38" title="Stage"></iframe>`;
+const coachTab = () => cur()?.kind === 'drums';
+ICONS.wave ||= '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>';
+VIEWS.coach = () => `<iframe class="game-frame" id="coachFrame" src="coach.html?v=2.39" allow="microphone; autoplay; clipboard-write; web-share; screen-wake-lock" title="Coach"></iframe>`;
+VIEWS.coach.after = () => { if (Metro.on) Metro.stop(); const f = $('#coachFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.title.includes('coach')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Coach</h1></div><div class="empty">The file coach.html is missing next to index.html. Upload it too and Coach comes back.</div></div>'; } catch (e) { } }; };
+VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.39" title="Stage"></iframe>`;
 VIEWS.stage.after = () => { const f = $('#gameFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.getElementById('stView')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Stage</h1></div><div class="empty">The file game.html is missing next to index.html. Upload it too and Stage comes back.</div></div>'; } catch (e) { } }; };
 window.steadify = { get S() { return S; }, save: () => save(), cur: () => cur(), LOGS: () => LOGS(), songStats, career: () => careerNow(allFans()), fans: () => allFans(), gigs: () => gigs(), today: () => dayKey(), takePosters: () => { const v = UI.openPosters; UI.openPosters = false; return !!v; }, ACCENTS, switchInst: () => A.switchInst() };
 
