@@ -466,6 +466,24 @@ button.v,button.bpm,.tnum{color:inherit;font-variant-numeric:tabular-nums}.fp-to
 .whl-b{position:absolute;left:12px;right:12px;top:52px;height:52px;border-radius:14px;background:var(--surface2)}
 .whl-b::after{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:1px;background:var(--line)}
 #songCount{pointer-events:none}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn.src{flex-direction:column;min-height:72px;font-size:13px}
+.btn.src.nfw{width:100%;flex-direction:row;justify-content:flex-start;gap:14px;text-align:left;padding:14px 16px;margin-bottom:8px;border-color:var(--primary);font-size:15px}.nfw .icon{width:26px;height:26px;color:var(--primary)}.nfw b,.nfw .small{display:block}
+.at-b{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:700}.at-b .icon{width:20px;height:20px;color:var(--muted);transition:transform .15s}.at-b[aria-expanded=true] .icon{transform:rotate(180deg)}.at-b[aria-expanded=true]{border-radius:12px 12px 0 0}
+.at-l{background:var(--surface);border:1.5px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 12px 12px;max-height:340px;overflow:auto}
+.at-r{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;text-align:left;background:none;border:0;color:var(--ink);font:inherit}.at-r b,.at-r .small{display:block}
+.at-c{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--muted);display:grid;place-items:center;flex:none}.at-c .icon{width:16px;height:16px;opacity:0}.at-r[aria-checked=true] .at-c{background:var(--grad);border-color:transparent;color:var(--primary-ink)}.at-r[aria-checked=true] .at-c .icon{opacity:1}
+.at-h{font-size:12px;font-weight:800;color:var(--muted);margin-top:8px}.at-n{margin-top:8px}
+.sugs{border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:4px}.sugs .chips{margin-top:8px}.chip.sg{border-style:dashed;border-color:var(--primary);color:var(--primary)}
+.nfw-bar{z-index:26}.nfw-bar .in{align-items:center;gap:8px;height:var(--nav-h);padding:0 12px}
+
+.co-bar,.co-card{margin:0 0 12px}.co-bar .icon,.co-card .row .icon,.co-t .icon{width:18px;height:18px;vertical-align:-3px}.co-t{color:var(--muted);opacity:.55}.co-t.on{color:var(--primary);opacity:1}
+.co-p{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.co-p:first-of-type{margin-top:8px}.co-p>b{flex:0 0 66px;font-size:17px;font-weight:900}.co-p>b.e{color:#6BB8F0}.co-p>b.l{color:#FFB347}.co-p>span{min-width:0}.co-p span b,.co-p span .small{display:block}
+.co-pill{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:800}.co-pill .icon{width:16px;height:16px}.co-pill.on{color:var(--ink)}.co-pill.live{border-color:#FF6B6B}.co-pill.live .icon{color:#FF6B6B}#coachPill{display:flex;justify-content:center;margin:6px 0}#coachPill:empty{display:none}
+.co-g{display:grid;gap:2px;align-items:center;margin-top:8px}.co-g>b{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}.co-g>span{aspect-ratio:1;max-height:26px;justify-self:stretch;display:grid;place-items:center;border-radius:5px}.co-g>span.q{background:var(--surface2)}.co-g i{width:60%;aspect-ratio:1;border-radius:50%;background:#5ED69A}.co-g i.X{width:90%}.co-g i.o{width:42%;opacity:.8}.co-g i.e{background:#6BB8F0}.co-g i.l{background:#FFB347}.co-g i.none{background:none;border:2px solid var(--muted)}.co-g small{font-size:10px;text-align:center;color:var(--muted);font-weight:700;letter-spacing:-.04em}.co-g em{font-style:normal;font-weight:900;font-size:13px;text-align:center}
+.co-k{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;background:#5ED69A}.co-k.e{background:#6BB8F0;margin-left:0}.co-k.l{background:#FFB347}
+#sheet2{z-index:60}
+.co-card h3+.co-p,.sheet h3+.co-p{margin-top:8px}.card>div>b .icon{width:18px;height:18px;vertical-align:-3px}
 </style>
 </head>
 <body>
@@ -752,12 +770,14 @@ const itemTitle = it => it.songId ? (songById(it.songId)?.name || 'Removed song'
 /* ================= router & shell ================= */
 const VIEWS = {};
 const A = {}; // click actions
-const NAV = [['today', 'home', 'Today'], ['library', 'book', 'Library'], ['practice', 'target', 'Practice'], ['progress', 'chart', 'Progress'], ['coach', 'wave', 'Coach'], ['stage', 'stage', 'Stage'], ['notefy', 'notefy', 'Notefy']];
-const NO_NAV = new Set(['song', 'session', 'onboard', 'summary', 'edit']);
+const NAV = [['today', 'home', 'Today'], ['library', 'book', 'Library'], ['practice', 'target', 'Practice'], ['progress', 'chart', 'Progress'], ['coach', 'wave', 'Coach'], ['stage', 'stage', 'Stage']];
+const NO_NAV = new Set(['song', 'nfwrite', 'session', 'onboard', 'summary', 'edit']);
 let current = 'today';
 
 function go(v) { if (location.hash.slice(1) === v) render(); else location.hash = v; }
 function render() {
+  if (/^#x=[zj]/.test(location.hash)) { UI.sharedIn = location.hash.slice(3); history.replaceState(null, '', '#today'); }
+  if (UI.sharedIn && S.settings.onboarded) { const x = UI.sharedIn; UI.sharedIn = null; setTimeout(() => openShared(x), 60); }
   applyAccent();
   let v = location.hash.slice(1) || 'today';
   if (!S.settings.onboarded) v = 'onboard';
@@ -769,13 +789,14 @@ function render() {
   if (v === 'gigdone' && !UI.gig) v = 'gig'; if (v === 'gig' && !nfUp()) v = 'library'; if (v !== 'song') { Gig.on = false; UI.songSession = false; }
   if (v === 'session' && !Player.plan) v = 'today';
   if (v === 'summary' && !UI.summary) v = 'today';
-  if (current === 'session' && v !== 'session') Player.teardown();
+  if (v === 'nfwrite' && !UI.nfFor) v = 'today'; if (v === 'edit' && current === 'nfwrite' && !UI.draft) v = 'library';
+  if (current === 'session' && v !== 'session') Player.teardown(); if (current === 'nfwrite' && v !== 'nfwrite') nfTake();
   const moved = current !== v, back_y = moved ? navStep(current, v) : 0; current = v;
   const app = $('#app');
   app.innerHTML = VIEWS[v]() + (NO_NAV.has(v) ? '' : navHTML(v)); abcShow();
   document.body.classList.toggle('no-nav', NO_NAV.has(v));
   hydrateMedia(app); hydrateNf(app);
-  if (v !== 'notefy') nfShow(false);
+  if (v !== 'notefy' && v !== 'nfwrite') nfShow(false);
   if (v !== 'song' && SongP.s) SongP.close();
   if (moved) { scrollTo(0, 0); Ear.stop(); }
   if (['library', 'practice', 'exercise', 'plan'].includes(v)) earWarm();
@@ -784,8 +805,8 @@ function render() {
 }
 function navHTML(v) {
   const sub = x => x === 'warmup' ? 'practice' : x;
-  const root = NAVS[0]?.v, tab = NAV_TABS.includes(root) ? root : null, active = NAV_TABS.includes(v) ? v : tab || { warmup: 'practice', exercise: sub(UI.exFrom || 'library'), plan: 'today', gig: 'library', gigdone: 'library', settings: 'today' }[v] || v;
-  return `<nav class="nav"><div class="in">${NAV.filter(x => x[0] === 'notefy' ? nfTab() : x[0] !== 'coach' || coachTab()).map(([k, ic, l]) => `<a href="#${k}" class="${active === k ? 'on' : ''}">${icon(ic)}${l}</a>`).join('')}</div></nav>`;
+  const root = NAVS[0]?.v, tab = NAV_TABS.includes(root) ? root : null, active = NAV_TABS.includes(v) ? v : tab || { warmup: 'practice', notefy: 'library', exercise: sub(UI.exFrom || 'library'), plan: 'today', gig: 'library', gigdone: 'library', settings: 'today' }[v] || v;
+  return `<nav class="nav"><div class="in">${NAV.filter(x => x[0] !== 'coach' || coachTab()).map(([k, ic, l]) => `<a href="#${k}" class="${active === k ? 'on' : ''}">${icon(ic)}${l}</a>`).join('')}</div></nav>`;
 }
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 function openSheet(html, after) {
@@ -903,7 +924,7 @@ VIEWS.plan = () => {
       <div class="wk-side"><div class="stepper"><button data-a="planMin" data-i="${i}" data-d="-1">−</button><b>${it.min}′</b><button data-a="planMin" data-i="${i}" data-d="1">+</button></div>
       <div class="row lib-act">${hearBtn(e || songById(it.songId))}<button class="iconbtn" data-a="planRemove" data-i="${i}" aria-label="Remove from this session">${icon('x')}</button></div></div></div>`; }).join('')}</div>
     ${p.items.length > 1 ? '<div class="hint" style="text-align:center">Drag ⠿ to reorder</div>' : p.items.length ? '' : '<div class="empty">Add exercises and songs. They play one after another.</div>'}
-    <div class="row" style="margin-top:10px"><button class="btn ghost grow" data-a="planAdd">${icon('plus')} Exercise</button>${nfUp() && SONGS().length ? `<button class="btn ghost grow" data-a="planAddSong">${icon('plus')} Song</button>` : ''}</div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost grow" data-a="planAdd">${icon('plus')} Exercise</button>${nfUp() && SONGS().length ? `<button class="btn ghost grow" data-a="planAddSong">${icon('plus')} Song</button>` : ''}</div>${coachPlan(p)}
     <div class="row" style="margin-top:18px">
       <button class="btn grow" data-a="planSave">${icon('star')} ${p.saved ? 'Save changes' : 'Save session'}</button>
       <button class="btn primary grow" data-a="startPlan">${icon('play')} Start</button>
@@ -1036,12 +1057,14 @@ VIEWS.exercise = () => {
       <div class="stat"><div class="v">${fmtMin(secs)}</div><div class="k">Practiced${lp ? ` · last ${lp === dayKey() ? 'today' : diffDays(lp, dayKey()) + 'd ago'}` : ''}</div><div class="row" style="gap:6px;margin-top:6px">${(() => { const u = usage(e); return usageMeter(u) + `<span class="small muted">${u.n30 ? `· ${u.n30}× in 30 days` : ''}</span>`; })()}</div></div>
     </div>
     ${e.currentBpm || e.startBpm ? autoTempoHTML(e, 'detail') : ''}
+    ${coachEx(e)}
     ${tempoSeries(e).labels.length > 1 ? `<h2>Tempo progress</h2><div class="card">${tempoChart(e)}</div>` : ''}
     <div class="row between" style="margin-top:18px"><b>How long?</b>${minStep('exMin', e.id, exMins(e))}</div>
     <button class="btn primary block" style="margin-top:10px" data-a="practiceOne">${icon('play')} Practice now</button>${e.wip ? `
     <div class="row between small" style="margin:10px 4px 0"><span class="muted">In Practice, among the things you work on</span><button class="linkbtn" data-a="wipTog">Archive</button></div>` : isArch(e) ? `
     <div class="row between small" style="margin:10px 4px 0"><span class="muted">Archived in Practice</span><button class="linkbtn" data-a="wipTog">Bring back</button></div>` : ''}
     <button class="btn ghost block" style="margin-top:8px" data-a="toSess" data-id="${e.id}">${icon('plus')} Add to a session</button>
+    <button class="btn ghost block" style="margin-top:8px" data-a="shareEx" data-id="${e.id}">${icon('share')} Share a link</button>
   </div>`;
 };
 /* notefy groove embed (drum notation app on the same site) */
@@ -1054,9 +1077,9 @@ function notefyBlock(e) {
     <button class="btn small ghost" style="margin:6px 0 10px" data-a="nfOpen" data-id="${e.id}">${icon('notefy')} Open in notefy</button>`;
 }
 window.addEventListener('message', ev => {
-  if (ev.origin !== 'https://radimusi.github.io' || ev.data?.type !== 'notefy-height') return;
+  if ((ev.origin !== 'https://radimusi.github.io' && ev.origin !== location.origin) || ev.data?.type !== 'notefy-height') return;
   const h = Math.max(120, Math.min(2400, Math.ceil(+ev.data.height || 0))); if (!h) return;
-  $$('iframe.nf-frame').forEach(f => { if (f.contentWindow === ev.source) f.style.height = h + 'px'; });
+  $$('iframe.nf-frame').forEach(f => { if (f.contentWindow !== ev.source) return; let k = h; try { k = Math.max(120, Math.ceil(f.contentDocument.body.getBoundingClientRect().height)); } catch (e) { } f.style.height = k + 'px'; }); // the height it reports never gets smaller than the frame
 });
 function ytBlock(e) {
   if (!e.youtube?.id) return '';
@@ -1069,89 +1092,13 @@ A.editEx = () => { UI.copyOf = null; UI.editId = UI.exId; UI.draft = null; go('e
 A.practiceOne = () => { const e = exById(UI.exId); Player.begin({ id: uid(), inst: cur().id, mode: e.where === 'kit' ? 'kit' : 'pad', level: 'single', items: [{ kind: 'focus', exId: e.id, min: exMins(e) }] }); go('session'); };
 
 /* ================= EDIT EXERCISE ================= */
-VIEWS.edit = () => {
-  const ex = UI.editId ? exById(UI.editId) : null;
-  if (!UI.draft) UI.draft = ex ? toDraft(ex) : { id: uid(), name: '', tags: [], where: 'pad', warmup: !!UI.draftWarm, startBpm: 60, targetBpm: 100, step: 3, sticking: '', notes: '', link: '', media: null, youtube: null };
-  const d = UI.draft;
-  const tagChips = Object.entries(tagGroups()).map(([g, ts]) => `<div class="small muted" style="font-weight:800;margin:10px 0 6px">${g}</div><div class="chips">${ts.map(t => `<button class="chip ${d.tags.includes(t) ? 'on' : ''}" data-a="togTag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('');
-  const custom = [...new Set(S.settings.customTags.concat(d.tags.filter(t => !Object.values(tagGroups()).flat().includes(t))))];
-  return `<div class="wrap">
-    <div class="topbar"><button class="iconbtn" data-a="cancelEdit">${icon('x')}</button><b>${ex ? 'Edit exercise' : UI.copyOf ? 'New variant' : 'New exercise'}</b><button class="btn small primary" data-a="saveEx">Save</button></div>
-    ${!ex && !UI.copyOf && (SAMPLES[cur().kind]?.length || kindOf().sticking) ? `<button class="btn block ghost" style="margin:4px 0 16px" data-a="suggest">${icon('book')} Pick from suggested exercises</button>` : ''}
-    <label class="field"><span>Name *</span><input class="input" id="f_name" value="${esc(d.name)}" placeholder="${kindOf().sticking ? 'e.g. Paradiddle accents' : 'e.g. Minor pentatonic box 1'}"></label>
-    <label class="field"><span>Description · how to practice</span><textarea class="input" id="f_notes" style="min-height:120px" placeholder="What the exercise is, how to play it, what to watch out for. Book & page…">${esc(d.notes)}</textarea></label>
-    <div class="field"><span>Where do you practice it?</span><div class="seg">${[['pad', modeShort('pad')], ['kit', modeShort('kit')], ['both', 'Both']].map(([k, l]) => `<button class="${d.where === k ? 'on' : ''}" data-a="setWhere" data-w="${k}">${l}</button>`).join('')}</div></div>
-    <div class="field"><label class="row" style="justify-content:space-between;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px"><span style="font-weight:800">${icon('sun')} Part of my warm-up</span><input type="checkbox" id="f_warm" ${d.warmup ? 'checked' : ''} style="width:22px;height:22px"></label></div>
-
-    <div class="field"><span>Notation / source</span>
-      ${exImages(d).map((m, i, a) => `<div class="media" style="position:relative"><img data-media="${m}" alt=""><span class="pg">${i + 1}/${a.length}</span></div>
-        <div class="row" style="margin:-4px 0 12px;gap:6px">${i > 0 ? `<button class="btn small ghost" data-a="pgUp" data-i="${i}">${icon('up')} Move up</button>` : ''}<button class="btn small ghost danger" data-a="rmMedia" data-i="${i}">${icon('trash')} Remove page</button></div>`).join('')}
-      <div class="grid3">
-        <label class="btn ghost" style="flex-direction:column;min-height:72px;font-size:13px">${icon('image')}${exImages(d).length ? 'Add image' : 'Image'}<input type="file" accept="image/*" id="f_img" hidden></label>
-        <label class="btn ghost" style="flex-direction:column;min-height:72px;font-size:13px">${icon('file')}${exImages(d).length ? 'Add PDF page' : 'PDF page'}<input type="file" accept="application/pdf" id="f_pdf" hidden></label>
-        <button class="btn ghost" style="flex-direction:column;min-height:72px;font-size:13px" data-a="focusYt">${icon('video')}YouTube</button>
-      </div><div class="hint">Screenshot, photo of a book page or a PDF. Crop to just the bars you need. Add more pages if the exercise is longer.</div>
-    </div>
-    <label class="field"><span>YouTube link (optional)</span><input class="input" id="f_yt" value="${esc(d.youtube?.url || '')}" placeholder="https://youtu.be/…"></label>
-    <div class="row" style="gap:10px;margin-top:-6px"><label class="field grow"><span>Loop from (m:ss)</span><input class="input" id="f_yts" value="${esc(toMMSS(d.youtube?.start))}" placeholder="1:20" inputmode="numeric"></label>
-    <label class="field grow"><span>to (m:ss)</span><input class="input" id="f_yte" value="${esc(toMMSS(d.youtube?.end))}" placeholder="1:45" inputmode="numeric"></label></div>
-
-    <div class="field"><span>Tempo ladder (BPM)</span><div class="grid3">
-      <input class="input" id="f_sb" type="number" inputmode="numeric" value="${d.startBpm || ''}" placeholder="Start">
-      <input class="input" id="f_tb" type="number" inputmode="numeric" value="${d.targetBpm || ''}" placeholder="Goal">
-      <input class="input" id="f_st" type="number" inputmode="numeric" value="${d.step || ''}" placeholder="Step"></div>
-      <div class="hint">${UI.editId ? 'Start → goal, and the step for each increase. Change the current base on the exercise page.' : 'Your starting base tempo → goal, and the step for each increase.'}</div>${autoTempoHTML(d, 'edit')}</div>
-    ${kindOf().sticking ? `<div class="field"><span>Sticking and notes (optional, written right-hand lead)</span><input class="input" id="f_stk" aria-label="Sticking" value="${esc(d.sticking)}" placeholder=">RLRR >LRLL" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,monospace">
-      <div class="chips" style="margin-top:8px" id="f_nv" data-v="${d.noteVal || 0}">${NOTE_VALS.map(([n, l]) => `<button class="chip ${(d.noteVal || 0) === n ? 'on' : ''}" data-a="noteVal" data-n="${n}">${l}</button>`).join('')}</div>
-      <div id="stkPrev">${stkBlock(d)}</div>
-      <div class="hint"><b>&gt;R</b> accent · <b>lR</b> flam · <b>llR</b> drag · <b>r</b> soft tap · <b>_</b> hold one step longer · <b>-</b> rest${S.settings.dominant === 'L' ? '<br>You are set as left-handed, so it is shown mirrored.' : ''}</div></div>` : ''}
-
-    <div class="field"><span>Tags</span>${tagChips}
-      ${custom.length ? `<div class="small muted" style="font-weight:800;margin:10px 0 6px">Custom</div><div class="chips">${custom.map(t => `<button class="chip ${d.tags.includes(t) ? 'on' : ''}" data-a="togTag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
-      <div class="row" style="margin-top:10px"><input class="input grow" id="f_newtag" placeholder="Add your own tag"><button class="btn small" data-a="addTag">Add</button></div></div>
-    ${nfUp() ? `<div class="field"><span>${kindOf().sticking ? 'Notefy groove' : 'Notes from Notefy'}</span><div class="row"><input class="input grow" id="f_nf" value="${esc(d.notefy || '')}" placeholder="https://radimusi.github.io/notefy/#g=…" inputmode="url"><button class="btn small" data-a="openNf">${icon('link')} Open in notefy</button></div>
-      <div class="hint">In notefy tap Share and paste the link here. The notation (with playback) will show under the exercise.</div></div>` : ''}
-    <label class="field"><span>Source link (neofy, website…)</span><input class="input" id="f_link" value="${esc(d.link)}" placeholder="https://"></label>
-    ${ex ? `<button class="btn danger block" data-a="deleteEx">${icon('trash')} Delete exercise</button>` : ''}
-  </div>`;
-};
-VIEWS.edit.after = () => {
-  const img = $('#f_img'), pdf = $('#f_pdf');
-  const stk = $('#f_stk'); if (stk) stk.oninput = drawPrev;
-  if (img) img.onchange = () => { syncDraft(); if (img.files[0]) openCropper(img.files[0]); };
-  if (pdf) pdf.onchange = () => { syncDraft(); if (pdf.files[0]) openPdfPicker(pdf.files[0]); };
-};
 function ytId(url) { if (!url) return null; const m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/); return m ? m[1] : null; }
 function drawPrev() { syncDraft(); $('#stkPrev').innerHTML = stkBlock(UI.draft); }
 A.noteVal = el => { UI.draft.noteVal = +el.dataset.n || null; $$('#f_nv .chip').forEach(b => b.classList.toggle('on', b === el)); drawPrev(); };
-function syncDraft() {
-  const d = UI.draft; if (!d || !$('#f_name')) return;
-  d.name = $('#f_name').value.trim(); d.warmup = $('#f_warm').checked;
-  d.startBpm = +$('#f_sb').value || null; d.targetBpm = +$('#f_tb').value || null; d.step = +$('#f_st').value || null;
-  d.sticking = $('#f_stk') ? $('#f_stk').value.trim() : (d.sticking || ''); d.link = $('#f_link').value.trim(); d.notes = $('#f_notes').value; if ($('#f_nf')) d.notefy = $('#f_nf').value.trim();
-  const url = $('#f_yt').value.trim(); const id = ytId(url);
-  d.youtube = url ? { url, id, start: parseMMSS($('#f_yts').value), end: parseMMSS($('#f_yte').value) } : null;
-}
-A.setWhere = el => { syncDraft(); UI.draft.where = el.dataset.w; render(); };
-A.togTag = el => { syncDraft(); const t = el.dataset.t, a = UI.draft.tags; const i = a.indexOf(t); i >= 0 ? a.splice(i, 1) : a.push(t); const y = scrollY; render(); scrollTo(0, y); };
 A.addTag = () => { syncDraft(); const t = $('#f_newtag').value.trim().toLowerCase(); if (!t) return; if (!S.settings.customTags.includes(t) && !Object.values(tagGroups()).flat().includes(t)) S.settings.customTags.push(t); if (!UI.draft.tags.includes(t)) UI.draft.tags.push(t); save(); const y = scrollY; render(); scrollTo(0, y); };
-A.openNf = () => { const u = $('#f_nf')?.value.trim(); if (!validNotefy(u)) return toast('Paste a notefy share link first (…/notefy/#g=…)'); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
-A.focusYt = () => $('#f_yt').focus();
 A.rmMedia = el => { syncDraft(); const imgs = exImages(UI.draft).slice(); imgs.splice(+el.dataset.i, 1); UI.draft.images = imgs; UI.draft.media = null; render(); };
 A.pgUp = el => { syncDraft(); const imgs = exImages(UI.draft).slice(), i = +el.dataset.i; [imgs[i - 1], imgs[i]] = [imgs[i], imgs[i - 1]]; UI.draft.images = imgs; UI.draft.media = null; render(); };
 A.cancelEdit = () => { const back = UI.editId ? 'exercise' : (UI.editBack || 'library'); UI.draft = null; go(back); };
-A.saveEx = () => {
-  syncDraft(); const d = UI.draft;
-  if (!d.name) { toast('Give it a name'); $('#f_name').focus(); return; }
-  if (d.youtube && !d.youtube.id) { toast("That YouTube link doesn't look right"); return; }
-  if (d.notefy && !validNotefy(d.notefy)) { toast('Notefy link must start with radimusi.github.io/notefy/ and contain #g='); $('#f_nf')?.focus(); return; }
-  if (!d.currentBpm) { d.currentBpm = d.startBpm || null; d.baseSince = dayKey(); }
-  const ix = S.exercises.findIndex(e => e.id === d.id);
-  d.inst = d.inst || cur().id;
-  if (ix >= 0) S.exercises[ix] = d; else { d.createdAt = Date.now(); S.exercises.push(d); }
-  if (d.notefy) { nfSnap(d); if (UI.editBack === 'notefy' && !UI.editId) UI.nfEx = d.id; }
-  save(); UI.exId = d.id; const wasWarm = UI.draftWarm; if (!UI.editId && UI.editBack !== 'exercise') UI.exFrom = UI.editBack === 'notefy' ? 'library' : UI.editBack || 'library'; UI.draft = null; UI.editId = null; toast('Saved'); go(wasWarm ? 'warmup' : 'exercise');
-};
 A.deleteEx = () => confirmSheet('Delete this exercise? Your practice history stays.', 'Delete', () => {
   S.exercises = S.exercises.filter(e => e.id !== UI.editId);
   S.routines.forEach(r => r.items = r.items.filter(i => i.exId !== UI.editId));
@@ -1348,7 +1295,7 @@ A.addInst = () => {
       const name = $('#in_name', bg).value.trim(); if (!name) return toast('Give it a name');
       const inst = newInstrument(kind, name); S.instruments.push(inst); S.settings.currentInst = inst.id;
       if ($('#in_samples', bg).checked) addSamples(inst);
-      UI.mode = null; UI.level = null; UI.focus = null; save(); closeSheet(); toast(`${name} added`); go('today'); render();
+      UI.mode = null; UI.level = null; UI.focus = null; save(); closeSheet(); toast(`${name} added`); go('today'); render(); packSongs();
     };
   });
 };
@@ -1593,7 +1540,8 @@ const Metro = {
   // iOS 17+: navigator.audioSession; older iOS: a looping silent <audio> element switches the session.
   keep: null,
   unlock() {
-    try { if (navigator.audioSession) navigator.audioSession.type = SongP.s && SongP.mix ? 'ambient' : 'playback'; } catch (e) { }
+    try { if (navigator.audioSession) navigator.audioSession.type = Coach.st ? 'play-and-record' : SongP.s && SongP.mix ? 'ambient' : 'playback'; } catch (e) { }
+    if (Coach.st) return;
     try {
       if (!this.keep) { this.keep = new Audio(SILENT_WAV); this.keep.loop = true; this.keep.setAttribute('playsinline', ''); this.keep.volume = 0.01; }
       this.keep.play().catch(() => { });
@@ -1616,13 +1564,14 @@ const Metro = {
       if (this.atBar && this.tick % (this.sub * this.beats) === 0) { const f = this.atBar; this.atBar = null; f(Math.max(0, (this.next - this.ctx.currentTime) * 1000)); this.tick = 0; }
       const t = this.tick, beatStart = t % this.sub === 0, beat = Math.floor(t / this.sub) % this.beats, wait = Math.max(0, (this.next - this.ctx.currentTime) * 1000);
       if (t < this.lead * this.sub ? beatStart : this.mode === 'sub' || (this.mode === 'beat' && beatStart)) this.click(this.next, beatStart ? (beat === 0 ? 2 : 1) : 0);
+      if (beatStart) Coach.beat(t / this.sub - this.lead, this.next, this.bpm);
       if (beatStart && this.onBeat) setTimeout(() => this.on && this.onBeat(beat), wait);
       if (!beatStart && this.onSub) setTimeout(() => this.on && this.onSub(), wait);
       this.next += 60 / this.bpm / this.sub; this.tick++;
     }
   },
   click(t, lvl) {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain(); const v = (S.settings.volume ?? .8) * [0.35, 0.7, 1][lvl];
+    if (Coach.click(t)) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain(); const v = (S.settings.volume ?? .8) * [0.35, 0.7, 1][lvl];
     o.type = 'square'; o.frequency.value = [900, 1250, 1750][lvl];
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v * 0.5), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.06);
@@ -1704,7 +1653,7 @@ A.nfAdd = async () => {
   openSheet(`<h3>Add to library</h3><div class="seg" id="nf_k" style="margin-top:12px"><button data-k="ex">Exercise</button><button data-k="song">Song</button></div><label class="field" style="margin-top:12px"><span>Name</span><input class="input" id="nf_name" value="${esc(name)}"></label>
     <div id="nf_song"><div class="hint" style="margin-top:0">${bars} bars, split into sections automatically. You can change them afterwards.</div>${song ? `<button class="btn primary block" id="nf_supd" style="margin-bottom:8px">Update “${esc(song.name)}”</button>` : ''}<button class="btn ${song ? '' : 'primary'} block" id="nf_sadd">${song ? 'Add as new song' : 'Add song'}</button></div>
     <div id="nf_ex"><div class="field"><span>Where do you practice it?</span><div class="seg" id="nf_w">${[['pad', modeShort('pad')], ['kit', modeShort('kit')], ['both', 'Both']].map(([k, l]) => `<button class="${where === k ? 'on' : ''}" data-w="${k}">${esc(l)}</button>`).join('')}</div></div>
-    <label class="row between" style="margin-bottom:16px"><b>Part of my warm-up</b><input type="checkbox" id="nf_warm" style="width:22px;height:22px"></label>
+    <div class="field"><span>Add to</span><div id="nf_to"></div></div>
     ${old ? `<button class="btn primary block" id="nf_upd" style="margin-bottom:8px">Update “${esc(old.name)}”</button>` : ''}
     <div class="row"><button class="btn grow" id="nf_edit">Add details</button><button class="btn ${old ? '' : 'primary'} grow" id="nf_ok">${old ? 'Add as new' : 'Add'}</button></div><button class="btn block" style="margin-top:8px" id="nf_go">${icon('play')} Add and practice now</button><div class="hint">You don't need to save it in Notefy first.</div></div>`, bg => {
     const showKind = () => { $$('#nf_k button', bg).forEach(b => b.classList.toggle('on', b.dataset.k === kind)); $('#nf_song', bg).style.display = kind === 'song' ? '' : 'none'; $('#nf_ex', bg).style.display = kind === 'ex' ? '' : 'none'; }; showKind();
@@ -1712,15 +1661,15 @@ A.nfAdd = async () => {
     $('#nf_sadd', bg).onclick = async () => { const s = await addSong(link, $('#nf_name', bg).value); if (s) { closeSheet(); toast(`${s.name} added`); openSong(s); } };
     if (song) $('#nf_supd', bg).onclick = async () => { await updateSong(song, link); closeSheet(); toast(`${song.name} updated`); openSong(song); };
     $('#nf_w', bg).onclick = ev => { const b = ev.target.closest('[data-w]'); if (!b) return; where = b.dataset.w; $$('#nf_w button', bg).forEach(x => x.classList.toggle('on', x === b)); };
-    const make = async () => ({ id: uid(), inst: cur().id, name: $('#nf_name', bg).value.trim() || name, tags: kit ? ['groove'] : gt ? ['riffs'] : [], where, warmup: $('#nf_warm', bg).checked, startBpm: g.bpm || 80, targetBpm: null, step: 3, sticking: '', notes: '', link: '', media: null, images: [], youtube: null, notefy: await nfLink({ ...g, name: $('#nf_name', bg).value.trim() || name }) });
-    let once = false; const add = async () => { if (once) return; once = true; const d = { ...await make(), currentBpm: g.bpm || 80, baseSince: dayKey(), createdAt: Date.now() }; S.exercises.push(d); save(); UI.nfEx = d.id; closeSheet(); nfSnap(d); return d; };
+    const to = addToState(null, false); bindAddTo($('#nf_to', bg), to);
+    const make = async () => ({ id: uid(), inst: cur().id, name: $('#nf_name', bg).value.trim() || name, tags: noteTags({ name: $('#nf_name', bg).value }, g), where, warmup: to.warm, startBpm: g.bpm || 80, targetBpm: null, step: 3, sticking: '', notes: '', link: '', media: null, images: [], youtube: null, notefy: await nfLink({ ...g, name: $('#nf_name', bg).value.trim() || name }) });
+    let once = false; const add = async () => { if (once) return; once = true; const d = { ...await make(), currentBpm: g.bpm || 80, baseSince: dayKey(), createdAt: Date.now() }; S.exercises.push(d); applyAddTo(d, to); save(); UI.nfEx = d.id; closeSheet(); nfSnap(d); return d; };
     $('#nf_ok', bg).onclick = async () => { const d = await add(); if (d) toast(`${d.name} added to library`); };
     $('#nf_go', bg).onclick = async () => { const d = await add(); if (d) { UI.exId = d.id; A.practiceOne(); } };
-    $('#nf_edit', bg).onclick = async () => { UI.draft = await make(); UI.editId = null; UI.copyOf = null; UI.draftWarm = false; UI.editBack = 'notefy'; closeSheet(); go('edit'); };
+    $('#nf_edit', bg).onclick = async () => { UI.draft = await make(); UI.draft._to = to; UI.draft._wh = true; UI.editId = null; UI.copyOf = null; UI.draftWarm = false; UI.editBack = 'notefy'; closeSheet(); go('edit'); };
     if (old) $('#nf_upd', bg).onclick = () => { old.notefy = link; save(); closeSheet(); toast(`${old.name} updated`); nfSnap(old); };
   });
 };
-A.nfOpen = el => { const e = exById(el.dataset.id); if (!e) return; UI.nfEx = e.id; UI.nfHash = e.notefy.slice(e.notefy.indexOf('#')); go('notefy'); };
 /* a still picture of the notation, so the warm-up can show it at once and offline */
 const nfBusy = new Map();
 const nfHasShot = e => !!e?.nfShot?.geo && e.nfShot.url === e.notefy;
@@ -1778,7 +1727,7 @@ function nfStyle(f, extra = '') {
   try {
     const d = f.contentDocument, st = d.createElement('style'), cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim(), inv = h => '#' + (0xffffff ^ parseInt(h.slice(1), 16)).toString(16).padStart(6, '0');
     st.textContent = (nfDark() ? `:root{--bg:${v('--surface')};--paper:${v('--surface')};--paper-ink:${v('--ink')};--paper-muted:${v('--muted')};--paper-line:${v('--line')};--paper-hover:${v('--surface2')}}html,body.embed{background:${v('--surface')}!important}body.embed #score{filter:invert(1)}body.embed #phLine{stroke:${inv(v('--primary'))}}` : `body.embed #phLine{stroke:${v('--primary')}}`) + `body.embed #phLine{stroke-width:3px;stroke-opacity:1}body.embed #score text[font-size="12"]{font-size:17px;font-weight:800}` + extra;
-    (d.body || d.head).appendChild(st); // last in the page, so it wins over notefy's own styles
+    st.textContent += 'body.embed .embopen{display:none!important}'; (d.body || d.head).appendChild(st); // last in the page, so it wins over notefy's own styles
   } catch (e) { }
 }
 
@@ -2011,6 +1960,37 @@ async function seedSongs() { // the chat preview carries the user's notefy songs
   const inst = S.instruments.find(i => i.kind === 'drums'); if (!NF_PREVIEW || !inst || S.settings.songsSeeded) return;
   try { const j = await (await fetch('songs.json')).json(); const n = await importSongs(j.songs, inst.id); S.settings.songsSeeded = true; save(); if (n) { toast(`${n} songs added from Notefy`); if (['today', 'library'].includes(current)) render(); } } catch (e) { }
 }
+/* ----- the built-in song pack: part of the app, put into the library by itself once for each instrument. On the web it is encrypted, so it asks for the code once ----- */
+const PACK_V = 1, PACK_N = { drums: 927, guitar: 457 }; let packBusy = null;
+const packLeft = () => S.instruments.filter(i => PACK_N[i.kind] && (S.settings.packs || {})[i.id] !== PACK_V);
+const packCode = c => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+async function packRead(code) {
+  if (NF_PREVIEW) return (await (await fetch('songpack.json')).json()).songs;
+  const r = await fetch('songs.pack'); if (!r.ok) throw new Error('net'); const b = new Uint8Array(await r.arrayBuffer());
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 400000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(packCode(code)), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let z; try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)); } catch (e) { throw new Error('code'); }
+  return (await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json()).songs;
+}
+function packAdd(list, inst) {
+  const mine = (S.songs ||= []).filter(s => s.inst === inst.id), keys = new Map(mine.map(s => [songKey(s.name), s])), any = new Set(mine.map(s => songKey(s.name, true))), ids = new Set(mine.map(s => s.nfId)); let n = 0;
+  for (const it of list) {
+    if (it.kind !== inst.kind) continue; const old = keys.get(songKey(it.name)); if (old && !old.plain || ids.has(it.nfId) || it.only && any.has(songKey(it.name, true))) continue;
+    const { kind, only, ...d } = it, sections = it.sections.map(x => ({ id: uid(), ...x }));
+    if (old) { const lv = old.level; delete old.plain; Object.assign(old, d, { name: old.name, sections, tempo: old.tempo || {}, clean: old.clean || {} }); if (lv > 1) old.clean.all = Math.round(it.bpm * (lv === 3 ? .95 : .65)); }
+    else S.songs.push({ id: uid(), inst: inst.id, ...d, sections, tempo: {}, clean: {}, createdAt: Date.now() });
+    n++;
+  }
+  (S.settings.packs ||= {})[inst.id] = PACK_V; return n;
+}
+function packSongs(code = S.settings.packCode) {
+  if (packBusy) return packBusy; if (!S.settings.onboarded || !packLeft().length || !NF_PREVIEW && !code) return Promise.resolve('');
+  return packBusy = (async () => {
+    try { const l = await packRead(code); let n = 0; for (const i of packLeft()) n += packAdd(l, i); if (!NF_PREVIEW) S.settings.packCode = packCode(code); save(); if (n) toast(`${n} songs added`); if (['today', 'library'].includes(current) && !$('#sheet')) render(); return 'ok'; }
+    catch (e) { return e.message === 'code' ? 'code' : 'net'; } finally { packBusy = null; }
+  })();
+}
+const packCard = () => NF_PREVIEW || S.settings.packCode || !packLeft().some(i => i.id === cur().id) ? '' : `<div class="card" style="margin-bottom:12px"><b>${PACK_N[cur().kind]} songs with notes</b><div class="small muted" style="margin:4px 0 10px">They are part of the app. Enter your code once to open them.</div><div class="row"><input class="input grow" id="packIn" placeholder="Code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="btn primary" data-a="packOpen">Open</button></div></div>`;
+A.packOpen = async el => { const c = $('#packIn')?.value; if (!packCode(c)) return toast('Enter the code'); el.disabled = true; el.textContent = 'Opening…'; const r = await packSongs(c); if (r !== 'ok') { toast(r === 'code' ? 'That code is not right' : 'No connection, try again'); el.disabled = false; el.textContent = 'Open'; } };
 /* ----- how well a song is known ----- */
 const PLAIN_LV = [[1, 'Learning', 30], [2, 'Getting there', 65], [3, 'Stage-ready', 95]]; // songs without notes: you say yourself how well you know them
 function songProgress(s) {
@@ -2105,7 +2085,7 @@ function repCard() {
 function songsView() {
   nfSyncSongs(); rateSongs();
   const l = SONGS().slice().sort((a, b) => !!b.fav - !!a.fav || a.name.localeCompare(b.name));
-  return `<div class="wrap"><div class="topbar"><h1>Library</h1><span class="muted small">${esc(cur().name)} · ${l.length} ${l.length === 1 ? 'song' : 'songs'}</span></div>${libTabs()}${repCard()}${l.length ? gigCard() : ''}${genreChips(l)}${bandChips(l)}${diffChips(l)}
+  return `<div class="wrap"><div class="topbar"><h1>Library</h1><span class="muted small">${esc(cur().name)} · ${l.length} ${l.length === 1 ? 'song' : 'songs'}</span></div>${libTabs()}${packCard()}${repCard()}${l.length ? gigCard() : ''}${genreChips(l)}${bandChips(l)}${diffChips(l)}
     ${l.length && !l.some(songShown) ? '<div class="empty">No song matches these filters.<br><button class="btn small" style="margin-top:10px" data-a="sgClear">Clear filters</button></div>' : ''}${l.filter(songShown).map(songRow).join('') || '<div class="empty">No songs yet. Save the notes in Notefy into a folder called Songs and they show up here, or add a song with the + button.</div>'}
   </div><button class="fab" data-a="addSong" aria-label="Add song">${icon('plus')}</button>`;
 }
@@ -2591,11 +2571,11 @@ const wipSongs = () => nfUp() ? SONGS().filter(isWipSong) : [];
 VIEWS.practice = () => { rateSongs(); UI._st = exStats(); UI._last = lastWip();
   const def = cur().defaultRoutine || ROUT()[0]?.id, ex = wipEx(), so = wipSongs();
   const head = (t, a, l) => `<div class="row between" style="margin:26px 0 10px"><h2 style="margin:0">${t}</h2><button class="btn small ghost" data-a="${a}">${icon('plus')} ${l}</button></div>`;
-  return `<div class="wrap"><div class="topbar"><h1>Practice</h1></div><p class="muted small" style="margin-top:0">What you are working on right now.</p>
+  return `<div class="wrap"><div class="topbar"><h1>Practice</h1></div><p class="muted small" style="margin-top:0">What you are working on right now.</p>${coachBar()}
     ${head('Warm-ups', 'newWarm', 'New')}
     ${ROUT().map(r => { const s = warmSet(r), n = r.items.filter(i => exById(i.exId)).length; return `<div class="plan-item"><div class="kind warmup"></div><button class="grow" style="text-align:left" data-a="editRoutine" data-id="${r.id}"><h3>${esc(r.name)} ${r.id === def ? '<span class="pill warm">Default</span>' : ''}</h3><div class="small muted">${n} ${n === 1 ? 'exercise' : 'exercises'} · ${s.rounds ? warmMins(r.items) * s.rounds + ' min' : 'until you stop'} · ${s.bpm} BPM</div></button><button class="btn small primary" data-a="runRoutine" data-id="${r.id}" aria-label="Start ${esc(r.name)}">${icon('play')}</button></div>`; }).join('') || '<div class="empty" style="padding:12px">Put a few exercises together and play them one after another.</div>'}
     ${head('Exercises', 'wipAddEx', 'Add')}
-    <div id="wipList">${ex.map(e => `<div class="plan-item" data-drag data-id="${e.id}"><span class="grip" aria-label="Drag to reorder">${icon('grip')}</span><div class="kind ${exKind(e)}"></div><div class="grow" data-a="openEx" data-id="${e.id}">${lastPill(e.id)}${sessOf(e.id).length ? `<div style="margin-bottom:3px;display:flex">${sessPill(e.id)}</div>` : ''}${exBody(e)}</div><div class="wk-side">${minStep('exMin', e.id, exMins(e))}<div class="row" style="justify-content:flex-end;gap:2px">${hearBtn(e)}<button class="iconbtn" style="width:34px;color:var(--muted)" data-a="wipDrop" data-id="${e.id}" aria-label="Archive">${icon('archive')}</button><button class="btn small primary" data-a="wipPlay" data-id="${e.id}" aria-label="Practice ${esc(e.name)}">${icon('play')}</button></div></div></div>`).join('') || '<div class="empty" style="padding:12px">Add the exercises you want to improve now.</div>'}</div>
+    <div id="wipList">${ex.map(e => `<div class="plan-item" data-drag data-id="${e.id}"><span class="grip" aria-label="Drag to reorder">${icon('grip')}</span><div class="kind ${exKind(e)}"></div><div class="grow" data-a="openEx" data-id="${e.id}">${lastPill(e.id)}${sessOf(e.id).length ? `<div style="margin-bottom:3px;display:flex">${sessPill(e.id)}</div>` : ''}${exBody(e)}</div><div class="wk-side">${minStep('exMin', e.id, exMins(e))}<div class="row" style="justify-content:flex-end;gap:2px">${hearBtn(e)}${coachBtn(e)}<button class="iconbtn" style="width:34px;color:var(--muted)" data-a="wipDrop" data-id="${e.id}" aria-label="Archive">${icon('archive')}</button><button class="btn small primary" data-a="wipPlay" data-id="${e.id}" aria-label="Practice ${esc(e.name)}">${icon('play')}</button></div></div></div>`).join('') || '<div class="empty" style="padding:12px">Add the exercises you want to improve now.</div>'}</div>
     ${ex.length > 1 ? `<button class="btn block" style="margin-top:10px" data-a="wipAll">${icon('play')} All ${ex.length} in a row · ${ex.reduce((a, e) => a + exMins(e), 0)} min</button>` : ''}
     ${nfUp() ? `${head('Songs', 'wipAddSong', 'Add')}
     ${so.map(s => { const n = songName(s.name), p = songProgress(s); return `<div class="plan-item"><div class="kind song"></div><button class="grow" style="text-align:left;min-width:0" data-a="openSong" data-id="${s.id}">${lastPill(s.id)}${sessOf(s.id).length ? `<div style="margin-bottom:3px;display:flex">${sessPill(s.id)}</div>` : ''}<h3>${esc(n.title)}</h3><div class="small muted">${n.by ? esc(n.by) + ' · ' : ''}${p.pct}% ${diffPill(s)}</div><div class="small" style="font-weight:700;margin-top:2px">${esc(nextStep(s).text)}</div><div class="bar"><i style="width:${p.pct}%"></i></div></button><button class="iconbtn" style="width:34px;color:var(--muted)" data-a="wipDropSong" data-id="${s.id}" aria-label="Archive">${icon('archive')}</button><button class="btn small primary" data-a="songStep" data-id="${s.id}" aria-label="Practice ${esc(n.title)}">${icon('play')}</button></div>`; }).join('') || '<div class="empty" style="padding:12px">Add a song to learn. It stays here until it is stage-ready.</div>'}` : ''}
@@ -3158,10 +3138,572 @@ function grooveOf(e) {
   const ms = Array.from({ length: Math.ceil(len * rep / bar) }, () => emptyBar(S4));
   for (let r = 0; r < rep; r++) p.notes.forEach(n => {
     if (n.rest) return; const at = n.at + r * len, m = ms[Math.floor(at / bar)], x = at % bar, c = `${Math.floor(x / o.sub)}:${(x % o.sub) * k}`, id = n.c === 'K' ? 'kick' : 'sn';
-    put(m, 'hits', id, c, n.acc ? 2 : n.soft ? 3 : 1); if (n.grace) put(m, 'orn', id, c, n.grace.length > 1 ? 'd' : 'f');
+    put(m, 'hits', id, c, n.acc ? 2 : n.soft ? 3 : 1); if (/[RL]/i.test(n.c)) m.stick[c] = n.c.toUpperCase(); if (n.grace) put(m, 'orn', id, c, n.grace.length > 1 ? 'd' : 'f');
   });
   return { ts: '4/4', inst: 'drums', measures: ms };
 }
+
+/* ================= TAGS READ FROM THE NOTES (only suggested, never set on their own) ================= */
+const PAD_IDS = ['sn', 'rs', 'xs', 'snr'], RIDE_IDS = ['hh', 'hho', 'ride', 'bell'], TOM_IDS = ['t1', 't2', 'ft', 't1r', 't2r', 'ftr'];
+const HAND_PATS = { singles: /^(RL){4,}$|^(LR){4,}$|^RLRLRL$/, doubles: /^(RRLL){2,}$|^(LLRR){2,}$/, triples: /^(RRRLLL)+$/, paradiddle: /^(RLRRLRLL)+$|^(LRLLRLRR)+$/, 'inverted paradiddle': /^(RLLRLRRL)+$|^(RRLRLLRL)+$/, 'double paradiddle': /^(RLRLRRLRLRLL)+$/, 'paradiddle-diddle': /^(RLRRLL)+$|^(LRLLRR)+$/, stroke: /^(RRLLRLLRRL)+$|^(RLLRRL)+$|^(RRLLRRLLLRRLLR)+$|^(RRLLRRLLRLLRRLLRRL)+$/ };
+function subTags(g) { // how fine the notes really are, beat by beat
+  const L = (NF_TS[g.ts] || NF_TS['4/4'])[0], den4 = /\/4$/.test(g.ts || '4/4'), n = {}; let all = 0;
+  g.measures.forEach(m => L.forEach((len, b) => {
+    const cells = new Set(); Object.values(m.hits || {}).forEach(h => Object.keys(h).forEach(k => { const [q, c] = k.split(':'); if (+q === b) cells.add(+c); })); if (!cells.size) return;
+    const s = m.sub?.[b] || 4, c = [...cells].filter(x => x); let t = null;
+    if (!den4) { const st = s / len; t = c.some(x => (x / st) % .5) ? '32nds' : c.some(x => (x / st) % 1) ? '16ths' : c.length ? '8ths' : null; }
+    else if (s % 3 === 0) t = s === 6 && c.some(x => x % 2 && x !== 3) ? 'sextuplets' : c.some(x => x !== s / 2) ? 'triplets' : c.length ? '8ths' : null;
+    else t = s === 8 && c.some(x => x % 2) ? '32nds' : c.some(x => x % (s / 2)) ? '16ths' : c.length ? '8ths' : null;
+    if (t) { n[t] = (n[t] || 0) + 1; all++; }
+  }));
+  if (!all) return []; const sh = t => (n[t] || 0) / all, tri = sh('triplets') + sh('sextuplets');
+  if (tri >= .25 && tri <= .75) return ['mixed'];
+  if (tri > .75) return [sh('sextuplets') >= .25 ? 'sextuplets' : 'triplets'];
+  return [sh('32nds') >= .15 ? '32nds' : sh('16ths') >= .1 ? '16ths' : '8ths'];
+}
+function drumTags(d, g) {
+  const out = new Set(subTags(g)), ms = g.measures, L = (NF_TS[g.ts] || NF_TS['4/4'])[0], bars = ms.length; let pad = true, ghosts = 0, acc = 0, odd = 0, plain = 0, flams = 0, drags = 0, kicks = 0, offKick = 0, back = 0, time = 0, toms = 0, fillBeats = 0, tomBeats = 0, ride = 0, hat = 0, foot = 0, strokes = 0, fillKick = 0;
+  ms.forEach(m => {
+    const H = m.hits || {}; for (const id in H) if (Object.keys(H[id]).length && !PAD_IDS.includes(id)) pad = false;
+    Object.values(m.orn || {}).forEach(o => Object.values(o).forEach(v => v === 'd' ? drags++ : flams++));
+    L.forEach((_, b) => {
+      let cym = 0, tm = 0, sn = 0, kk = 0;
+      for (const id in H) for (const k in H[id]) {
+        const [q, c] = k.split(':'); if (+q !== b) continue; const v = H[id][k], half = (m.sub?.[b] || 4) / 2;
+        if (id === 'kick') { kicks++; kk++; if (+c && +c !== half) offKick++; continue; }
+        if (id === 'hhf' || id === 'hf' || id === 'hhp') { foot++; continue; }
+        strokes++; if (v === 3) ghosts++; else if (v === 2) { acc++; if (!(PAD_IDS.includes(id) && b % 2 && c === '0')) odd++; } else plain++;
+        if (RIDE_IDS.includes(id)) { cym++; time++; if (/^hh/.test(id)) hat++; else ride++; } else if (TOM_IDS.includes(id)) { tm++; toms++; } else if (PAD_IDS.includes(id)) { if (v !== 3) sn++; if (b % 2 && c === '0' && v !== 3) back++; }
+      }
+      if (!cym && tm + sn >= (tm ? 1 : 2) && tm + sn + kk >= 2) { fillBeats++; fillKick += kk; if (tm || sn >= 3) tomBeats++; }
+    });
+  });
+  // the order of the hands: from the sticking, or from the letters under the notes
+  const hands = d.sticking ? parseStk(notationOf(d).s).notes.filter(n => /[RLrl]/.test(n.c)).map(n => n.c.toUpperCase()).join('') : ms.map(m => Object.entries(m.stick || {}).sort((p, q) => { const [a, b] = p[0].split(':'), [c, e] = q[0].split(':'); return a - c || b / (m.sub?.[a] || 4) - e / (m.sub?.[c] || 4); }).map(x => x[1]).join('')).join('');
+  const pat = Object.keys(HAND_PATS).find(k => HAND_PATS[k].test(hands)), rolls = pat === 'doubles' || pat === 'inverted paradiddle' || pat === 'stroke', dbl = hands.length >= 5 ? [...hands].filter((c, i) => c === hands[i - 1] || c === hands[i + 1]).length / hands.length : 0, weak = hands.length >= 4 && (hands.match(/L/g) || []).length / hands.length > .7;
+  if (flams) out.add('flams'); if (weak) out.add('weak hand'); if (rolls || drags || (dbl >= .6 && !weak && pat !== 'triples')) out.add('doubles');
+  if (pad) {
+    if (acc && plain + ghosts) out.add('accents'); if (ghosts && acc) out.add('dynamics'); else if (ghosts > strokes * .2) out.add('ghost notes');
+    if (flams || drags || (!weak && /R/.test(hands) && /L/.test(hands))) out.add('rudiment');
+  } else {
+    const steady = ghosts >= bars && back >= bars && time >= bars * 3, fill = !steady && (tomBeats >= 1 || fillBeats >= 2 && !ghosts);
+    if (fill) { out.add('fill'); if (fillKick >= 3) { out.add('kick'); out.add('coordination'); } if (odd >= 2 && plain + ghosts > odd) out.add('accents'); }
+    else if (time && (back || kicks)) out.add('groove');
+    if (ghosts >= bars) out.add('ghost notes');
+    if (!fill && offKick >= bars * 1.5) out.add('kick');
+    if (!fill && (ride && hat || toms >= bars * 2)) out.add('coordination');
+    if (!fill && offKick >= bars * 2 && ghosts >= bars * 2) out.add('independence');
+  }
+  return [...out];
+}
+function guitarTags(d, g) {
+  const out = new Set(subTags(g)), steps = []; let tech = '', legato = 0, strokes = '', names = new Set();
+  g.measures.forEach(m => {
+    const at = {}; GSTR.forEach(id => { for (const k in m.hits?.[id] || {}) (at[k] ||= []).push([+id[1], +(m.fret?.[id]?.[k] ?? 0), m.tech?.[id]?.[k] || '']); });
+    Object.values(m.chord || {}).forEach(c => names.add(c));
+    Object.keys(at).sort((p, q) => { const [a, b] = p.split(':').map(Number), [c, e] = q.split(':').map(Number); return a - c || b / m.sub[a] - e / m.sub[c]; }).forEach(k => { const n = at[k]; steps.push(n); n.forEach(x => { tech += x[2]; if (/[hst]/.test(x[2])) legato++; }); strokes += m.stick?.[k] || m.pick?.[k] || ''; });
+  });
+  if (!steps.length) return [...out];
+  const ch = steps.filter(n => n.length >= 3), one = steps.filter(n => n.length === 1), T = steps.length, OPEN = [0, 64, 59, 55, 50, 45, 40], shape = n => n.map(x => x[0] + '-' + x[1]).sort().join(), shapes = new Set(ch.map(shape)), alt = /(DU){3}|(UD){3}/.test(strokes);
+  if (ch.length / T >= .4) { out.add('chords'); if (alt) out.add('strumming'); if (Math.max(shapes.size > 12 ? 0 : shapes.size, names.size) >= 2) { out.add('chord changes'); out.add('progressions'); } if (ch.some(n => n.length >= 5 && n.every(x => x[1] > 0))) out.add('barre chords'); }
+  if (one.length / T >= .6) {
+    if (alt) out.add('alternate picking');
+    const p = one.map(n => OPEN[n[0][0]] + n[0][1]), dif = p.slice(1).map((x, i) => x - p[i]), stepw = dif.filter(x => x && Math.abs(x) <= 3).length / Math.max(1, dif.length), jump = dif.filter(x => Math.abs(x) >= 3 && Math.abs(x) <= 12).length / Math.max(1, dif.length), pcs = new Set(p), low = one.filter(n => n[0][0] >= 4).length / one.length; let run = 1, best = 1; dif.forEach((x, i) => { run = x && i && Math.sign(x) === Math.sign(dif[i - 1]) ? run + 1 : 1; best = Math.max(best, run); });
+    if (jump >= .7 && best >= 2 && pcs.size >= 4) out.add('arpeggios'); else if (stepw >= .7 && best >= 4 && pcs.size >= 5) out.add('scales'); else if (low >= .6 && !(stepw >= .9 && best >= 6)) out.add('riffs'); else if (/[123rbv]/.test(tech)) out.add('licks');
+  }
+  if (legato >= Math.max(2, T * .15)) out.add('legato'); if (/[123rbv]/.test(tech)) out.add('bends & vibrato'); if ((tech.match(/[px]/g) || []).length >= Math.max(2, T * .2)) out.add('muting');
+  return [...out];
+}
+const NAME_TAGS = [[/paradiddle|\broll\b|flam|drag|ratamacue|rudiment/i, 'rudiment'], [/flam/i, 'flams'], [/ghost/i, 'ghost notes'], [/\bfill\b/i, 'fill'], [/groove|beat|shuffle|funk|bossa/i, 'groove'], [/accent/i, 'accents'], [/strum/i, 'strumming'], [/\bbarre\b/i, 'barre chords'], [/pentatonic|\bscales?\b/i, 'scales'], [/arpeggio/i, 'arpeggios'], [/riff/i, 'riffs'], [/lick/i, 'licks'], [/palm mute|muting/i, 'muting'], [/speed|burst/i, 'speed'], [/triplet/i, 'triplets']];
+function noteTags(d, g) { // suggestions in the order they matter, limited to the tags this instrument has
+  const known = Object.values(tagGroups()).flat(), kind = nfKind(g), t = g ? (kind === 'guitar' ? guitarTags(d, g) : drumTags(d, g)) : [], bare = (d.name || '').trim();
+  NAME_TAGS.forEach(([re, tag]) => { if (re.test(bare) && !(tag === 'groove' && t.includes('fill')) && !(tag === 'triplets' && t.some(x => RHYTHM.includes(x)))) t.push(tag); });
+  return [...new Set(t)].filter(x => known.includes(x));
+}
+async function grooveFrom(d) { try { return validNotefy(d.notefy) ? await nfDecode(d.notefy) : scoreOf(d) || hasNotation(d) ? grooveOf(d) : null; } catch (e) { return null; } }
+
+/* ================= NEW EXERCISE FORM ================= */
+ICONS.share ||= '<path d="M12 15V4M8 7.500l4-3.500 4 3.500M6 12H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/>';
+/* ----- Add to: my warm-up and any number of sessions, from one menu ----- */
+const inSess = (p, id) => p.items.some(i => i.exId === id);
+const addToState = (id, warm) => { const was = id ? sessions().filter(p => inSess(p, id)).map(p => p.id) : []; return { warm: !!warm, sess: [...was], was, fresh: [] }; };
+const addToSum = st => [st.warm ? 'My warm-up' : '', ...st.sess.map(id => { const p = S.plans.find(x => x.id === id); return p ? planName(p) : ''; }), ...st.fresh].filter(Boolean).join(', ');
+function addToHTML(st) {
+  const row = (k, l, sub, on) => `<button type="button" class="at-r" role="checkbox" aria-checked="${on}" data-at="${esc(k)}"><i class="at-c">${icon('check')}</i><span class="grow"><b>${esc(l)}</b>${sub ? `<span class="small muted">${esc(sub)}</span>` : ''}</span></button>`, l = sessions();
+  return `<button type="button" class="input at-b" data-at="open" aria-expanded="${!!st.open}"><span class="ell ${addToSum(st) ? '' : 'muted'}">${esc(addToSum(st) || 'Warm-up or a session')}</span>${icon('chev')}</button>
+    ${st.open ? `<div class="at-l">${row('warm', 'My warm-up', '', st.warm)}${l.length || st.fresh.length ? '<div class="at-h">Sessions</div>' : ''}${st.fresh.map((n, i) => row('f' + i, n, 'New session', true)).join('')}${l.map(p => row('p' + p.id, planName(p), planInfo(p), st.sess.includes(p.id))).join('')}
+      <div class="row at-n"><input class="input grow" data-atn aria-label="Name of the new session" placeholder="New session…"><button type="button" class="btn small" data-at="new">Create</button></div></div>` : ''}`;
+}
+function bindAddTo(box, st) {
+  const draw = () => { box.innerHTML = addToHTML(st); };
+  const make = () => { const n = $('[data-atn]', box).value.trim(); if (!n) return $('[data-atn]', box).focus(); if (!st.fresh.includes(n)) st.fresh.push(n); draw(); };
+  box.onclick = ev => {
+    const b = ev.target.closest('[data-at]'); if (!b) return; ev.preventDefault(); const k = b.dataset.at;
+    if (k === 'open') st.open = !st.open; else if (k === 'new') return make(); else if (k === 'warm') st.warm = !st.warm;
+    else if (k[0] === 'f') st.fresh.splice(+k.slice(1), 1); else { const id = k.slice(1), i = st.sess.indexOf(id); i >= 0 ? st.sess.splice(i, 1) : st.sess.push(id); } draw();
+  };
+  box.onkeydown = ev => { if (ev.key === 'Enter' && ev.target.matches('[data-atn]')) { ev.preventDefault(); make(); } }; draw();
+}
+function sessPut(p, n) { if (n.kind === 'warmup') p.items.splice(p.items.filter(i => i.kind === 'warmup').length, 0, n); else p.items.push(n); }
+function applyAddTo(e, st) { // the exercise is already in the library
+  e.warmup = st.warm; const it = () => ({ kind: e.warmup ? 'warmup' : 'focus', exId: e.id, min: exMins(e) });
+  st.sess.forEach(id => { const p = S.plans.find(x => x.id === id); if (p && !inSess(p, e.id)) sessPut(p, it()); });
+  st.was.filter(id => !st.sess.includes(id)).forEach(id => { const p = S.plans.find(x => x.id === id); if (p) p.items = p.items.filter(i => i.exId !== e.id); });
+  st.fresh.forEach(n => { const p = { id: uid(), inst: e.inst || cur().id, name: n, mode: e.where === 'kit' ? 'kit' : 'pad', level: 'custom', items: [], warm: { bpm: null }, createdAt: Date.now() }; sessPut(p, it()); S.plans.push(p); });
+}
+/* ----- the form ----- */
+const keepY = fn => { const y = scrollY; fn(); scrollTo(0, y); };
+const chipsOf = (l, d) => `<div class="chips">${l.map(t => `<button class="chip ${d.tags.includes(t) ? 'on' : ''}" data-a="togTag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+VIEWS.edit = () => {
+  const ex = UI.editId ? exById(UI.editId) : null;
+  if (!UI.draft) UI.draft = ex ? toDraft(ex) : { id: uid(), name: '', tags: [], where: 'pad', warmup: !!UI.draftWarm, startBpm: 60, targetBpm: 100, step: 3, sticking: '', notes: '', link: '', media: null, youtube: null };
+  const d = UI.draft, stk = kindOf().sticking, nf = validNotefy(d.notefy), canNf = nfUp() && nfSame(), pics = exImages(d), yt = d.youtube || d._yt; d._to ||= addToState(ex?.id, d.warmup);
+  const known = Object.values(tagGroups()).flat(), custom = [...new Set(S.settings.customTags.concat(d.tags.filter(t => !known.includes(t))))], tile = 'class="btn ghost src"';
+  return `<div class="wrap">
+    <div class="topbar"><button class="iconbtn" data-a="cancelEdit" aria-label="Close">${icon('x')}</button><b>${ex ? 'Edit exercise' : UI.copyOf ? 'New variant' : 'New exercise'}</b><button class="btn small primary" data-a="saveEx">Save</button></div>
+    ${!ex && !UI.copyOf ? `<div class="row" style="gap:8px;margin:4px 0 16px">${SAMPLES[cur().kind]?.length || stk ? `<button class="btn grow ghost" data-a="suggest">${icon('book')} Suggested</button>` : ''}<button class="btn grow ghost" data-a="fromLink">${icon('link')} From a link</button></div>` : ''}
+    <label class="field"><span>Name *</span><input class="input" id="f_name" value="${esc(d.name)}" placeholder="${stk ? 'e.g. Paradiddle accents' : 'e.g. Minor pentatonic box 1'}"></label>
+    <label class="field"><span>Description · how to practice</span><textarea class="input" id="f_notes" style="min-height:96px" placeholder="What the exercise is, how to play it, what to watch out for. Book & page…">${esc(d.notes)}</textarea></label>
+    <div class="field"><span>Where do you practice it?</span><div class="seg" id="f_wh">${[['pad', modeShort('pad')], ['kit', modeShort('kit')], ['both', 'Both']].map(([k, l]) => `<button class="${d.where === k ? 'on' : ''}" data-a="setWhere" data-w="${k}">${l}</button>`).join('')}</div></div>
+    <div class="field"><span>Add to</span><div id="f_to"></div></div>
+
+    <div class="field"><span>Notes</span>
+      ${nf ? `<div class="nf"><iframe class="nf-frame" src="${esc(notefyEmbedURL(d.notefy))}" style="width:100%;height:300px;border:0;display:block" allow="autoplay" onload="nfStyle(this)" title="Notation from notefy"></iframe></div>
+        <div class="row" style="margin:6px 0 12px;gap:6px">${canNf ? `<button class="btn small ghost" data-a="nfWrite">${icon('notefy')} Open in notefy</button>` : ''}<button class="btn small ghost danger" data-a="nfDrop">${icon('trash')} Remove notes</button></div>`
+      : canNf ? `<button class="btn ghost src nfw" data-a="nfWrite">${icon('notefy')}<span><b>Write it in notefy</b><span class="small muted">${d.sticking || d.score ? 'Starts from the notes you already have' : 'Tap the notes in, they are saved right here'}</span></span></button>` : ''}
+      ${pics.map((m, i, a) => `<div class="media" style="position:relative"><img data-media="${m}" alt=""><span class="pg">${i + 1}/${a.length}</span></div>
+        <div class="row" style="margin:-4px 0 12px;gap:6px">${i > 0 ? `<button class="btn small ghost" data-a="pgUp" data-i="${i}">${icon('up')} Move up</button>` : ''}<button class="btn small ghost danger" data-a="rmMedia" data-i="${i}">${icon('trash')} Remove page</button></div>`).join('')}
+      <div class="${yt ? 'grid2' : 'grid3'}">
+        <label ${tile}>${icon('image')}${pics.length ? 'Add image' : 'Image'}<input type="file" accept="image/*" id="f_img" hidden></label>
+        <label ${tile}>${icon('file')}${pics.length ? 'Add PDF' : 'PDF page'}<input type="file" accept="application/pdf" id="f_pdf" hidden></label>
+        ${yt ? '' : `<button ${tile} data-a="ytOpen">${icon('video')}YouTube</button>`}
+      </div>
+      ${yt ? `<div class="card" style="margin-top:10px;padding:12px"><div class="row between"><b>YouTube</b><button class="iconbtn" data-a="ytDrop" aria-label="Remove the video">${icon('x')}</button></div>
+        <input class="input" id="f_yt" aria-label="YouTube link" value="${esc(d.youtube?.url || '')}" placeholder="https://youtu.be/…" inputmode="url">
+        <div class="row" style="gap:10px;margin-top:10px"><label class="field grow" style="margin:0"><span>Loop from</span><input class="input" id="f_yts" value="${esc(toMMSS(d.youtube?.start))}" placeholder="1:20" inputmode="text"></label><label class="field grow" style="margin:0"><span>to</span><input class="input" id="f_yte" value="${esc(toMMSS(d.youtube?.end))}" placeholder="1:45" inputmode="text"></label></div></div>` : ''}
+    </div>
+    ${stk && !(nf && !d.sticking) ? `<div class="field"><span>Sticking (optional, written right-hand lead)</span><input class="input" id="f_stk" aria-label="Sticking" value="${esc(d.sticking)}" placeholder=">RLRR >LRLL" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,monospace">
+      <div class="chips" style="margin-top:8px" id="f_nv" data-v="${d.noteVal || 0}">${NOTE_VALS.map(([n, l]) => `<button class="chip ${(d.noteVal || 0) === n ? 'on' : ''}" data-a="noteVal" data-n="${n}">${l}</button>`).join('')}</div>
+      <div id="stkPrev">${stkBlock(d)}</div>
+      <div class="hint"><b>&gt;R</b> accent · <b>lR</b> flam · <b>llR</b> drag · <b>r</b> soft tap · <b>_</b> hold one step longer · <b>-</b> rest${S.settings.dominant === 'L' ? '<br>You are set as left-handed, so it is shown mirrored.' : ''}</div></div>` : ''}
+
+    <div class="field"><span>Tempo ladder (BPM)</span><div class="grid3">
+      <input class="input" id="f_sb" type="number" inputmode="numeric" value="${d.startBpm || ''}" placeholder="Start" aria-label="Start">
+      <input class="input" id="f_tb" type="number" inputmode="numeric" value="${d.targetBpm || ''}" placeholder="Goal" aria-label="Goal">
+      <input class="input" id="f_st" type="number" inputmode="numeric" value="${d.step || ''}" placeholder="Step" aria-label="Step"></div>
+      <div class="hint">${UI.editId ? 'Start → goal, and the step for each increase. Change the current base on the exercise page.' : 'Your starting base tempo → goal, and the step for each increase.'}</div>${autoTempoHTML(d, 'edit')}</div>
+
+    <div class="field"><span>Tags</span><div id="tagSug"></div>${Object.entries(tagGroups()).map(([g, ts]) => `<div class="small muted" style="font-weight:800;margin:10px 0 6px">${g}</div>${chipsOf(ts, d)}`).join('')}
+      ${custom.length ? `<div class="small muted" style="font-weight:800;margin:10px 0 6px">Custom</div>${chipsOf(custom, d)}` : ''}
+      <div class="row" style="margin-top:10px"><input class="input grow" id="f_newtag" placeholder="Add your own tag"><button class="btn small" data-a="addTag">Add</button></div></div>
+    <label class="field"><span>Source link (neofy, website…)</span><input class="input" id="f_link" value="${esc(d.link)}" placeholder="https://"></label>
+    ${ex ? `<button class="btn danger block" data-a="deleteEx">${icon('trash')} Delete exercise</button>` : ''}
+  </div>`;
+};
+VIEWS.edit.after = () => {
+  const img = $('#f_img'), pdf = $('#f_pdf'), stk = $('#f_stk'); let t = 0; const later = () => { clearTimeout(t); t = setTimeout(drawSug, 350); };
+  if (stk) stk.oninput = () => { drawPrev(); later(); }; $('#f_name').oninput = later;
+  img.onchange = () => { syncDraft(); if (img.files[0]) openCropper(img.files[0]); };
+  pdf.onchange = () => { syncDraft(); if (pdf.files[0]) openPdfPicker(pdf.files[0]); };
+  bindAddTo($('#f_to'), UI.draft._to); drawSug();
+};
+function syncDraft() {
+  const d = UI.draft; if (!d || !$('#f_name')) return;
+  d.name = $('#f_name').value.trim(); d.warmup = !!d._to?.warm;
+  d.startBpm = +$('#f_sb').value || null; d.targetBpm = +$('#f_tb').value || null; d.step = +$('#f_st').value || null;
+  if ($('#f_stk')) d.sticking = $('#f_stk').value.trim(); d.sticking ||= ''; d.link = $('#f_link').value.trim(); d.notes = $('#f_notes').value;
+  if ($('#f_yt')) { const url = $('#f_yt').value.trim(); d.youtube = url ? { url, id: ytId(url), start: parseMMSS($('#f_yts').value), end: parseMMSS($('#f_yte').value) } : null; }
+}
+A.setWhere = el => { UI.draft.where = el.dataset.w; UI.draft._wh = true; $$('#f_wh button').forEach(b => b.classList.toggle('on', b === el)); };
+A.togTag = el => { const t = el.dataset.t, a = UI.draft.tags, i = a.indexOf(t); i >= 0 ? a.splice(i, 1) : a.push(t); $$('.chip[data-a=togTag]').forEach(b => { if (b.dataset.t === t && !b.classList.contains('sg')) b.classList.toggle('on', i < 0); }); drawSug(); };
+A.ytOpen = () => { syncDraft(); UI.draft._yt = true; keepY(render); $('#f_yt').focus({ preventScroll: true }); };
+A.ytDrop = () => { syncDraft(); UI.draft._yt = false; UI.draft.youtube = null; keepY(render); };
+A.nfDrop = () => { syncDraft(); UI.draft.notefy = ''; keepY(render); };
+/* tags read from the notes, offered above the list */
+let sugRun = 0;
+async function drawSug() {
+  const run = ++sugRun; syncDraft(); const d = UI.draft; if (!d) return; const g = await grooveFrom(d), box = $('#tagSug'); if (run !== sugRun || !box || UI.draft !== d) return;
+  const l = noteTags(d, g).filter(t => !d.tags.includes(t));
+  box.innerHTML = l.length ? `<div class="sugs"><div class="row between"><b class="small">${g ? 'Suggested from your notes' : 'Suggested from the name'}</b>${l.length > 1 ? `<button class="linkbtn small" data-a="sugAll" data-l="${esc(JSON.stringify(l))}">Add all</button>` : ''}</div><div class="chips">${l.map(t => `<button class="chip sg" data-a="togTag" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div></div>` : '';
+}
+A.sugAll = el => { const l = JSON.parse(el.dataset.l), a = UI.draft.tags; l.forEach(t => { if (!a.includes(t)) a.push(t); }); $$('.chip[data-a=togTag]').forEach(b => { if (l.includes(b.dataset.t)) b.classList.add('on'); }); drawSug(); };
+A.saveEx = () => {
+  syncDraft(); const d = UI.draft, st = d._to;
+  if (!d.name) { toast('Give it a name'); $('#f_name').focus(); return; }
+  if (d.youtube && !d.youtube.id) { toast("That YouTube link doesn't look right"); return; }
+  if (!d.currentBpm) { d.currentBpm = d.startBpm || null; d.baseSince = dayKey(); }
+  Object.keys(d).forEach(k => { if (k[0] === '_') delete d[k]; });
+  const ix = S.exercises.findIndex(e => e.id === d.id); d.inst = d.inst || cur().id;
+  if (ix >= 0) S.exercises[ix] = d; else { d.createdAt = Date.now(); S.exercises.push(d); }
+  applyAddTo(d, st); if (d.notefy) { nfSnap(d); if (UI.editBack === 'notefy' && !UI.editId) UI.nfEx = d.id; }
+  save(); UI.exId = d.id; const wasWarm = UI.draftWarm; if (!UI.editId && UI.editBack !== 'exercise') UI.exFrom = UI.editBack === 'notefy' ? 'library' : UI.editBack || 'library'; UI.draft = null; UI.editId = null; toast('Saved'); go(wasWarm ? 'warmup' : 'exercise');
+};
+
+/* ================= WRITING THE NOTES IN NOTEFY, SAVED STRAIGHT INTO THE EXERCISE =================
+   Notefy opens on this groove alone. What was open in it before is put aside and comes back afterwards. */
+const NF_DRAFTS = ['notefy.draft.v2', 'notefy-duo.draft.v2', 'notefy-duo.draft.guitar.v1'], NF_ASIDE = 'steadify-nf-aside', NF_NEW = 'New exercise';
+const nfClose = () => { if (NF.host) { NF.host.innerHTML = ''; NF.host.hidden = true; } NF.frame = null; NF.inst = null; clearInterval(NF.wait); };
+function nfAside() { if (localStorage.getItem(NF_ASIDE)) return; const o = {}; NF_DRAFTS.forEach(k => { const v = localStorage.getItem(k); if (v != null) o[k] = v; }); localStorage.setItem(NF_ASIDE, JSON.stringify(o)); NF_DRAFTS.forEach(k => localStorage.removeItem(k)); }
+function nfBack() { try { const v = localStorage.getItem(NF_ASIDE); if (!v) return; const o = JSON.parse(v); NF_DRAFTS.forEach(k => o[k] != null ? localStorage.setItem(k, o[k]) : localStorage.removeItem(k)); localStorage.removeItem(NF_ASIDE); } catch (e) { } }
+nfBack(); // the app was closed while writing
+const nfHasHits = g => g.measures.some(m => Object.values(m.hits || {}).some(h => Object.keys(h).length));
+async function nfWrite(id) { // id = an exercise in the library, otherwise the one in the form
+  if (!nfSame()) return toast('Notefy works in the published app'); if (navigator.onLine === false) return toast('Notefy needs an internet connection');
+  const o = id ? exById(id) : UI.draft, had = validNotefy(o.notefy), gt = cur().kind === 'guitar'; let g = await grooveFrom(o); const seeded = !!g && !had;
+  g ||= { ts: '4/4', measures: [emptyBar(4, gt)] }; g = { swing: 50, swingUnit: '8', feel: {}, ...g, name: o.name || NF_NEW, bpm: had ? g.bpm : o.currentBpm || o.startBpm || 80 }; if (gt) g.inst = 'guitar';
+  const link = await nfLink(g); nfClose(); nfAside();
+  UI.nfFor = { id, seeded, name: g.name, bpm: g.bpm }; UI.nfHash = link.slice(link.indexOf('#')); go('nfwrite');
+}
+VIEWS.nfwrite = () => `<div class="nav nfw-bar"><div class="in"><button class="btn small" data-a="nfwCancel">Cancel</button><button class="btn small primary grow" data-a="nfwSave">${icon('check')} Save to the exercise</button></div></div>`;
+VIEWS.nfwrite.after = () => nfShow(true);
+A.nfWrite = () => { syncDraft(); nfWrite(); };
+A.nfOpen = el => nfWrite(el.dataset.id);
+A.nfwSave = () => { if (!nfGroove()) return toast('Wait until notefy loads'); go(UI.nfFor?.id ? 'exercise' : 'edit'); };
+A.nfwCancel = () => { const f = UI.nfFor; if (f) f.skip = true; go(f?.id ? 'exercise' : 'edit'); };
+async function nfTake() { // on the way out of the writing screen, also by a swipe back
+  const f = UI.nfFor; UI.nfFor = null; const s = nfApp()?.S, g = f && !f.skip && s && Array.isArray(s.measures) && nfKind(s) === cur().kind ? clone({ inst: s.inst, tuning: s.tuning, capo: s.capo, key: s.key, sound: s.sound, name: s.name, bpm: s.bpm, ts: s.ts, swing: s.swing, swingUnit: s.swingUnit, feel: s.feel, measures: s.measures }) : null; nfClose(); nfBack();
+  if (!g) return; const o = f.id ? exById(f.id) : UI.draft; if (!o) return; const some = nfHasHits(g);
+  if (!f.id) {
+    if (g.bpm !== f.bpm) o.startBpm = g.bpm; if (!o.name && g.name && g.name !== NF_NEW) o.name = g.name;
+    if (some && !UI.editId && !o._wh && cur().kind === 'drums') o.where = g.measures.some(m => Object.keys(m.hits || {}).some(k => Object.keys(m.hits[k]).length && !PAD_IDS.includes(k))) ? 'kit' : 'pad';
+    if (some && f.seeded) { o.sticking = ''; delete o.score; delete o.noteVal; } // the same notes now live in notefy, hands included
+  }
+  if (some) o.notefy = await nfLink({ ...g, name: o.name || g.name }); else if (!f.seeded) o.notefy = '';
+  if (f.id) { save(); toast('Notes saved'); nfSnap(o); } if (current === 'edit' || current === 'exercise') keepY(render);
+}
+
+/* ================= AN EXERCISE AS A LINK: everything travels inside the address, no server ================= */
+const SHARE_SRC = 'https://radimusi.github.io/steadify/';
+async function packLink(o) {
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  if (window.CompressionStream) try { return 'z' + nfB64(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); } catch (e) { }
+  return 'j' + nfB64(raw);
+}
+async function unpackLink(s) {
+  if (s.length > 2e5) throw 0; const b = atob(s.slice(1).replace(/-/g, '+').replace(/_/g, '/')), u = Uint8Array.from(b, c => c.charCodeAt(0));
+  return JSON.parse(s[0] === 'z' ? await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(u));
+}
+const kindOfEx = e => S.instruments.find(i => i.id === e.inst)?.kind || cur().kind;
+async function exLink(e) {
+  const o = { v: 1, k: kindOfEx(e), n: e.name, t: e.tags, w: e.where, b: [e.startBpm, e.targetBpm, e.step], d: e.notes, s: e.sticking, nv: e.noteVal, sc: e.score, l: e.link, y: e.youtube?.id ? { id: e.youtube.id, a: e.youtube.start, b: e.youtube.end } : undefined };
+  if (validNotefy(e.notefy)) { const { name, v, ...g } = await nfDecode(e.notefy); o.g = g; } return SHARE_SRC + '#x=' + await packLink(o);
+}
+async function exFromPack(o) { // take only what an exercise can hold, whoever made the link
+  const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', num = (x, a, b) => Number.isFinite(+x) && +x > 0 ? clamp(Math.round(+x), a, b) : null, web = x => /^https?:\/\//i.test(str(x, 500)) ? str(x, 500) : '';
+  if (!o || o.v !== 1 || !KINDS[o.k] || !str(o.n, 80).trim()) throw 0; const [sb, tb, st] = Array.isArray(o.b) ? o.b : [], y = o.y && /^[\w-]{11}$/.test(o.y.id) ? o.y : null;
+  const e = { id: uid(), name: str(o.n, 80).trim(), tags: (Array.isArray(o.t) ? o.t : []).filter(t => typeof t === 'string' && t.trim()).slice(0, 14).map(t => t.slice(0, 30)), where: ['pad', 'kit', 'both'].includes(o.w) ? o.w : 'pad', warmup: false, startBpm: num(sb, 20, 400), targetBpm: num(tb, 20, 400), step: num(st, 1, 40) || 3, sticking: str(o.s, 400).replace(/[^RLKBrlbuz>_()\s-]/g, ''), notes: str(o.d, 4000), link: web(o.l), media: null, images: [], youtube: y ? { url: `https://youtu.be/${y.id}`, id: y.id, start: num(y.a, 1, 36000), end: num(y.b, 1, 36000) } : null };
+  if ([1, 2, 3, 4, 6, 8].includes(o.nv)) e.noteVal = o.nv; if (typeof o.sc === 'string' && Object.hasOwn(SCORES, o.sc)) e.score = o.sc;
+  const g = o.g; if (g && Array.isArray(g.measures) && g.measures.length && g.measures.length <= 400 && g.measures.every(m => m && Array.isArray(m.sub) && m.hits && typeof m.hits === 'object')) e.notefy = await nfLink({ ...g, name: e.name, bpm: num(g.bpm, 20, 400) || 80 });
+  return { kind: o.k, e };
+}
+A.shareEx = async el => {
+  const e = exById(el.dataset.id); let url; try { url = await exLink(e); } catch (x) { return toast("Couldn't create the link"); } const pics = exImages(e).length;
+  openSheet(`<h3>Share ${esc(e.name)}</h3><p class="small muted">Whoever opens the link sees the exercise and can add it to their own steadify: name, description, notes, tempo and tags. Your progress stays with you.${pics ? ' Pictures are not included.' : ''}</p><input class="input" id="sh_u" readonly aria-label="Link" value="${esc(url)}"><div class="row" style="margin-top:12px"><button class="btn grow" id="sh_c">${icon('copy')} Copy link</button>${navigator.share ? `<button class="btn primary grow" id="sh_s">${icon('share')} Send…</button>` : ''}</div>`, bg => {
+    $('#sh_c', bg).onclick = async () => { try { await navigator.clipboard.writeText(url); closeSheet(); toast('Link copied'); } catch (x) { $('#sh_u', bg).select(); toast('Select the link and copy it'); } };
+    if (navigator.share) $('#sh_s', bg).onclick = () => navigator.share({ title: `${e.name} · steadify`, url }).then(closeSheet).catch(() => { });
+  });
+};
+async function openShared(code) {
+  let got; try { got = await exFromPack(await unpackLink(code)); } catch (x) { return toast('This link is broken or incomplete'); }
+  const { kind, e } = got, inst = S.instruments.find(i => i.id === cur().id && i.kind === kind) || S.instruments.find(i => i.kind === kind), same = inst && S.exercises.find(x => x.inst === inst.id && x.name === e.name && (x.sticking || '') === e.sticking && !!x.notefy === !!e.notefy);
+  openSheet(`<div class="small muted" style="font-weight:800">SHARED EXERCISE · ${esc(KINDS[kind].label || kind).toUpperCase()}</div><h3 style="font-size:22px;margin:4px 0 8px">${esc(e.name)}</h3>${e.tags.length ? `<div class="row wrapf" style="gap:6px;margin-bottom:10px">${e.tags.map(t => `<span class="chip tag">${esc(t)}</span>`).join('')}</div>` : ''}
+    ${e.notefy && nfSame() ? `<div class="nf"><iframe class="nf-frame" src="${esc(notefyEmbedURL(e.notefy))}" style="width:100%;height:260px;border:0;display:block" allow="autoplay" onload="nfStyle(this)" title="Notation"></iframe></div>` : kind === cur().kind ? stkBlock(e) : ''}
+    ${e.startBpm ? `<p class="small muted">${e.startBpm}${e.targetBpm ? ` → ${e.targetBpm}` : ''} BPM</p>` : ''}${e.notes ? `<p style="white-space:pre-wrap;max-height:160px;overflow:auto">${esc(e.notes)}</p>` : ''}
+    ${!inst ? `<p class="hint">This one is for ${esc((KINDS[kind].label || kind).toLowerCase())}. Add the instrument first, then open the link again.</p>` : `<button class="btn primary block" id="sx_ok">${same ? 'Open it, you already have it' : 'Add to my library'}</button>`}
+    ${navigator.standalone === false ? '<p class="hint">You are in Safari. If you use steadify from the home screen, copy the link and put it in there: New exercise → From a link.</p>' : ''}`, bg => {
+    if (inst) $('#sx_ok', bg).onclick = () => { closeSheet(); S.settings.currentInst = inst.id; if (same) UI.exId = same.id; else { S.exercises.push(Object.assign(e, { inst: inst.id, currentBpm: e.startBpm, baseSince: dayKey(), createdAt: Date.now() })); UI.exId = e.id; toast('Added to your library'); if (e.notefy) nfSnap(e); } save(); UI.draft = null; UI.exFrom = 'library'; if (current === 'exercise') render(); else go('exercise'); };
+  });
+}
+A.fromLink = () => openSheet(`<h3>Exercise from a link</h3><p class="small muted">A shared steadify exercise, or a Share link from notefy.</p><input class="input" id="fl_u" aria-label="Link" placeholder="https://radimusi.github.io/…" inputmode="url"><button class="btn primary block" style="margin-top:12px" id="fl_ok">Open</button>`, bg => {
+  $('#fl_ok', bg).onclick = async () => {
+    const u = $('#fl_u', bg).value.trim(), x = /#x=([zj][\w-]+)$/.exec(u), n = /#g=([zj][\w-]+)$/.exec(u); if (x) { closeSheet(); return openShared(x[1]); } if (!n || !nfUp()) return toast('That is not a steadify or notefy link');
+    let g; try { g = await nfDecode(u); } catch (e) { return toast('This link is broken or incomplete'); } if (nfKind(g) !== cur().kind) return toast(`These notes are for ${nfKind(g)}`);
+    syncDraft(); const d = UI.draft; d.notefy = NOTEFY_PREFIX + '#g=' + n[1]; if (!d.name && g.name) d.name = String(g.name).slice(0, 80); if (g.bpm) d.startBpm = g.bpm; closeSheet(); render();
+  };
+});
+/* how the coach hears: shared with coach.html */
+const CoachCore = (() => {
+const HOP = 48, DB = x => 10 * Math.log10(x + 1e-12), mean = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : 0, med = a => { const s = a.slice().sort((p, q) => p - q), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; }, sdev = a => { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / (a.length - 1)) : 0; };
+function biquad(type, f, sr) {
+  const w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * Math.SQRT1_2), c = Math.cos(w), a0 = 1 + al, k = type === 'lp' ? (1 - c) / 2 : (1 + c) / 2, b0 = k / a0, b1 = (type === 'lp' ? 2 : -2) * k / a0, a1 = -2 * c / a0, a2 = (1 - al) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return x => { const y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
+}
+function fft(re, im) {
+  const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]];[im[i], im[j]] = [im[j], im[i]]; } }
+  for (let l = 2; l <= n; l <<= 1) { const a = -2 * Math.PI / l, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += l) { let r = 1, m = 0; for (let k = 0; k < l / 2; k++) { const p = i + k, q = p + l / 2, xr = re[q] * r - im[q] * m, xi = re[q] * m + im[q] * r; re[q] = re[p] - xr; im[q] = im[p] - xi; re[p] += xr; im[p] += xi; const t = r * wr - m * wi; m = r * wi + m * wr; r = t; } } }
+}
+const NB = 20, EDGE = [...Array(NB + 1)].map((_, i) => 45 * (16000 / 45) ** (i / NB));
+/* Two detectors run side by side: "hi" hears the attack of everything, "lo" hears the kick even under a hi-hat. */
+class Listener {
+  constructor(sr, noise, onHit, secs = 80) { this.raw = false; this.sr = sr; this.noise = noise || { hi: 1e-9, lo: 1e-9 }; this.onHit = onHit; this.N = Math.ceil(sr * secs); this.buf = new Float32Array(this.N); this.f = [biquad('hp', 700, sr), biquad('hp', 700, sr), biquad('lp', 105, sr), biquad('lp', 105, sr)]; this.end = 0; this.start = 0; this.hi = []; this.lo = []; this.h0 = 0; this.ah = this.al = 0; this.c = 0; this.q = []; this.last = { hi: -1e9, lo: -1e9 }; this.pk = 0; this.clip = 0; }
+  push(x, frame) {
+    if (!this.end) { this.start = this.end = frame; this.h0 = frame; } else if (frame > this.end) this.gap(frame - this.end); // keep time even when a block was lost
+    for (let i = 0; i < x.length; i++) this.one(x[i]); this.flush();
+  }
+  gap(n) { for (let i = 0; i < Math.min(n, this.sr); i++) this.one(0); if (n > this.sr) { this.end += n - this.sr; } }
+  one(v) {
+    this.buf[this.end % this.N] = v; this.end++; const a = Math.abs(v); if (a > this.pk) this.pk = a; if (a > .985) this.clip++; if (this.raw) return;
+    const h = this.f[1](this.f[0](v)), l = this.f[3](this.f[2](v)); this.ah += h * h; this.al += l * l; if (++this.c === HOP) { this.hi.push(this.ah / HOP); this.lo.push(this.al / HOP); this.ah = this.al = this.c = 0; this.detect('hi', 6.5, 9, 50); this.detect('lo', 5, 8, 85); }
+  }
+  detect(k, R, F, refr) {
+    const e = this[k], n = e.length - 15; if (n < 34 || n - this.last[k] < refr) return; let bg = 0; for (let i = n - 30; i < n - 4; i++) bg += e[i]; bg = bg / 26 + 1e-12; const cur = (e[n] + e[n + 1]) / 2, nf = this.floorAt ? Math.max(this.noise[k], this.floorAt(k, n)) : this.noise[k];
+    if (cur < bg * R || cur < nf * F) return; let pk = 0; for (let i = n; i < n + 14; i++) pk = Math.max(pk, e[i]); if (pk < bg * R * 1.4 || pk < nf * F * 1.5) return;
+    const th = bg + (pk - bg) * .12; let i = n - 4; while (i < n + 13 && e[i] < th) i++; const fr = (th - e[i - 1]) / (e[i] - e[i - 1] || 1); this.last[k] = n; this.q.push({ k, s: this.h0 + (i - 1 + Math.max(0, Math.min(1, fr)) + .5) * HOP });
+  }
+  /* join the two detectors into hits once the sound after the attack is known */
+  flush() {
+    const ms = this.sr / 1000; this.q.sort((a, b) => a.s - b.s);
+    while (this.q.length && this.end - this.q[0].s > 135 * ms) {
+      const a = this.q[0], his = this.q.filter(x => x.k === 'hi' && x.s - a.s < 35 * ms), los = this.q.filter(x => x.k === 'lo' && x.s - a.s < 35 * ms), h = his[0], l = los[0]; this.q = this.q.filter(x => x !== h && x !== l);
+      const s = h ? h.s : l.s, f = this.look(s); this.onHit({ hi: h ? h.s / this.sr : null, lo: l ? l.s / this.sr : null, ...f });
+    }
+  }
+  look(s) {
+    const n = 2048, sr = this.sr, re = new Float64Array(n), im = new Float64Array(n), s0 = Math.round(s) - Math.round(sr * .0015), len = Math.min(n, Math.round(sr * .040)), g = i => this.buf[((i % this.N) + this.N) % this.N], P = [];
+    for (let i = 0; i < len; i++) re[i] = g(s0 + i) * (.5 + .5 * Math.cos(Math.PI * i / len)); fft(re, im); const hz = sr / n; let clip = 0; for (let i = 0; i < len; i++) if (Math.abs(g(s0 + i)) > .985) clip++;
+    for (let b = 0; b < NB; b++) { const a = Math.max(1, Math.round(EDGE[b] / hz)), z = Math.max(a + 1, Math.round(EDGE[b + 1] / hz)); let p = 0; for (let i = a; i < z; i++) p += re[i] ** 2 + im[i] ** 2; P.push(p / n / (z - a) * Math.max(1, (EDGE[b + 1] - EDGE[b]) / hz)); }
+    const r2 = new Float64Array(n), i2 = new Float64Array(n), l0 = s0 + Math.round(sr * .06), l2 = Math.round(sr * .04); for (let i = 0; i < l2; i++) r2[i] = g(l0 + i) * Math.sin(Math.PI * i / l2); fft(r2, i2); const L = [0, 0, 0]; for (let i = 1; i < n / 2; i++) { const f = i * hz, p = (r2[i] ** 2 + i2[i] ** 2) / n; L[f < 250 ? 0 : f < 3500 ? 1 : 2] += p; }
+    return { P, L, clip };
+  }
+}
+/* the metronome from the phone's own speaker: every click is the same to the sample, so its picture from the count-in can be taken away from the whole take */
+function learnClick(x, q, W, sr) { // x = sound, q = starts of the clicks played while the room was quiet
+  const H = Math.floor(W / HOP), T = new Float32Array(W); for (let i = 0; i < W; i++) T[i] = med(q.map(a => x[a + i] || 0)); const pw = f => { let s = 0; for (let i = 0; i < W; i++) s += f(i) ** 2; return s / W; }, room = mean(Array.from({ length: 200 }, (_, i) => (x[Math.max(0, q[0] - 1 - i * 9)] || 0) ** 2));
+  let pk = 0; for (let h = 0; h < H; h++) { let s = 0; for (let i = 0; i < HOP; i++) s += T[h * HOP + i] ** 2; pk = Math.max(pk, s / HOP); } if (pk < 12 * room) return null; // not heard at all: headphones
+  const left = { hi: new Float32Array(H + 30), lo: new Float32Array(H + 30) }, y = (a, i) => (x[a + i] || 0) - T[i];
+  q.forEach(a => { const f = { hi: [biquad('hp', 700, sr), biquad('hp', 700, sr)], lo: [biquad('lp', 105, sr), biquad('lp', 105, sr)] }; for (let h = 0; h < H; h++) { let p = 0, l = 0; for (let i = 0; i < HOP; i++) { const v = y(a, h * HOP + i); p += f.hi[1](f.hi[0](v)) ** 2; l += f.lo[1](f.lo[0](v)) ** 2; } left.hi[h] = Math.max(left.hi[h], p / HOP); left.lo[h] = Math.max(left.lo[h], l / HOP); } });
+  return { T, W, H, left, db: DB(pw(i => T[i])) - DB(mean(q.map(a => pw(i => y(a, i))))) };
+}
+const clickFloor = (p, hops) => (k, n) => { let m = 0; for (const h of hops) { const d = Math.round(n - h); if (d >= -2 && d < p.H) for (let j = Math.max(0, d - 2); j <= d + 2; j++) m = Math.max(m, p.left[k][j]); } return m * .45; };
+function removeClick(x, at, quiet, W, noise, sr) {
+  const p = learnClick(x, at.slice(0, quiet), W, sr); if (!p) return { x, floorAt: null, db: null }; const y = x.slice(); at.forEach(a => { for (let i = 0; i < W && a + i < y.length; i++) if (a + i >= 0) y[a + i] -= p.T[i]; });
+  return { x: y, db: p.db, floorAt: clickFloor(p, at.map(a => a / HOP)) };
+}
+/* loudness, colour of the sound and how fast it dies away */
+const feat = (P, L) => { const E = P.map(DB), m = mean(E), t = [P.slice(0, 6), P.slice(6, 15), P.slice(15)].map(a => a.reduce((p, q) => p + q, 0)); return { sh: E.map(v => Math.max(v - m, -28)), dc: L.map((v, i) => Math.max(-32, DB(v) - DB(t[i]))), db: DB(P.reduce((p, q) => p + q, 0)) }; };
+const drumOf = k => k.split('.')[0];
+function mkClass(keys, sounds) { // several drums together: their energies add up
+  const P = Array(NB).fill(0), L = [0, 0, 0]; let sd = 0; keys.forEach(k => { const h = sounds[k]; h.forEach(x => { x.P.forEach((v, i) => P[i] += v / h.length); x.L.forEach((v, i) => L[i] += v / h.length); }); sd = Math.max(sd, sdev(h.map(x => feat(x.P, x.L).db))); });
+  return { keys, id: [...new Set(keys.map(drumOf))].sort().join('+'), f: feat(P, L), sd: Math.max(2.2, sd) };
+}
+const dist = (a, c) => { const f = c.f; let s = 0; for (let i = 0; i < NB; i++) s += Math.min(((a.sh[i] - f.sh[i]) / 4.5) ** 2, 12); let d = 0; for (let i = 0; i < 3; i++) d += Math.min(((a.dc[i] - f.dc[i]) / 6) ** 2, 9); return s / NB * 6 + d / 3 * 2 + Math.min(((a.db - f.db) / (c.sd + 1.5)) ** 2, 16) * .55; };
+const classify = (hit, cls) => { const a = feat(hit.P, hit.L); return cls.map(c => ({ c, d: dist(a, c) })).sort((p, q) => p.d - q.d); };
+function comboClasses(sounds, sets) { const out = Object.keys(sounds).filter(k => sounds[k].length).map(k => mkClass([k], sounds)); sets.filter(s => s.length > 1).forEach(set => { let l = [[]]; set.forEach(d => { const ks = Object.keys(sounds).filter(k => drumOf(k) === d && !/\.(r|x|o|b)$/.test(k) && sounds[k].length); l = l.flatMap(p => ks.map(k => [...p, k])); }); l.filter(x => x.length === set.length).forEach(x => out.push(mkClass(x, sounds))); }); return out; }
+/* how well the sounds of a kit can be told apart: every hit is compared with the kit without itself */
+function selfTest(sounds) {
+  const ks = Object.keys(sounds).filter(k => sounds[k].length > 2), base = Object.fromEntries(ks.map(k => [k, mkClass([k], sounds)])), mix = {}; let ok = 0, okD = 0, n = 0;
+  ks.forEach(k => sounds[k].forEach((h, i) => { const cls = ks.map(q => q === k ? mkClass([k], { [k]: sounds[k].filter((_, j) => j !== i) }) : base[q]), r = classify(h, cls)[0].c.keys[0]; n++; if (r === k) ok++; if (drumOf(r) === drumOf(k)) okD++; else mix[k + '>' + r] = (mix[k + '>' + r] || 0) + 1; }));
+  return { n, exact: n ? ok / n : 0, drum: n ? okD / n : 0, mix };
+}
+const kickLag = sounds => { const l = ['kick', 'kick.a'].flatMap(k => sounds[k] || []).map(h => h.lag).filter(v => v != null); return l.length > 2 ? med(l) : .006; };
+/* ----- compare what was played with what is written ----- */
+function slotsOf(ex, bars, bpm, t0) { const st = 60 / bpm / 4, out = []; for (let b = 0; b < bars; b++) for (let s = 0; s < 16; s++) { const set = Object.keys(ex.lanes).filter(d => ex.lanes[d][s] !== '.'); if (set.length) out.push({ t: t0 + (b * 16 + s) * st, b, s, set, hand: ex.hands?.[s], lv: Object.fromEntries(set.map(d => [d, ex.lanes[d][s]])) }); } return out; }
+const LOUD = ['snare', 'tom1', 'tom2', 'floor', 'crash', 'ride', 'hh', 'pad'];
+function evaluate(hits, S, lat, sounds) { // S = the written strokes with their times, both lists in order
+  const lag = kickLag(sounds), T = h => h.hi ?? h.lo - lag, gap = S.slice(1).reduce((m, s, i) => Math.min(m, s.t - S[i].t), 1), w = Math.min(.45 * gap, .09); let shift = lat;
+  if (lat == null) { const some = hits.slice(0, 160), S1 = some.length ? S.filter(s => s.t < T(some[some.length - 1]) + .1) : []; let best = -1; for (let q = -.05; q <= .4; q += .004) { const n = some.reduce((a, h) => a + (S1.some(s => Math.abs(T(h) - q - s.t) < .03) ? 1 : 0), 0); if (n > best) { best = n; shift = q; } } const d = some.map(h => { const x = S1.map(s => T(h) - shift - s.t).sort((a, b) => Math.abs(a) - Math.abs(b))[0]; return x; }).filter(x => Math.abs(x) < .04); shift += med(d); }
+  const pairs = []; let j0 = 0; S.forEach((s, i) => { while (j0 < hits.length && T(hits[j0]) - shift < s.t - w - .06) j0++; for (let j = j0; j < hits.length; j++) { const d = T(hits[j]) - shift - s.t; if (d > w + .06) break; if (Math.abs(d) < w) pairs.push([Math.abs(d), i, j]); } }); pairs.sort((a, b) => a[0] - b[0]); const us = new Map(), uh = new Set(); pairs.forEach(([, i, j]) => { if (!us.has(i) && !uh.has(j)) { us.set(i, j); uh.add(j); } });
+  const cls = comboClasses(sounds, S.map(s => s.set).filter(((seen) => x => { const k = x.join(); return !seen.has(k) && seen.add(k); })(new Set()))), notes = []; let rec = 0, recN = 0; const conf = {}, mapped = new Set(Object.keys(sounds).filter(k => sounds[k].length).map(drumOf));
+  S.forEach((s, i) => {
+    const h = us.has(i) ? hits[us.get(i)] : null; let seen = null; if (h && s.set.every(d => mapped.has(d))) { seen = classify(h, cls)[0].c; recN++; const want = s.set.slice().sort().join('+'); if (seen.id === want) rec++; else conf[`${want}>${seen.id}`] = (conf[`${want}>${seen.id}`] || 0) + 1; }
+    const lead = LOUD.find(d => s.set.includes(d)); s.set.forEach(d => {
+      const n = { d, l: s.lv[d], b: s.b, s: s.s, i, hand: s.hand || null, dt: null, heard: !!h, db: null }; if (h) {
+        if (d === 'kick') { if (h.lo != null) n.dt = h.lo - lag - shift - s.t; else if (s.set.length === 1) n.dt = h.hi - shift - s.t; else n.heard = false; if (s.set.length === 1) n.db = DB(h.P.reduce((a, q) => a + q, 0)); }
+        else if (d === lead && !(d === 'hh' && s.set.includes('kick')) && !(d === 'ride' && s.set.includes('kick'))) { if (h.hi != null) n.dt = h.hi - shift - s.t; n.db = DB(h.P.reduce((a, q) => a + q, 0)); } } // a hi-hat under a louder drum has no time of its own
+      if (s.orn?.[d]) n.dt = null; // a flam or a drag has no single moment
+      notes.push(n);
+    });
+  });
+  const end = S[S.length - 1].t + .1; return { notes, shift, extra: hits.filter((h, j) => !uh.has(j) && T(h) - shift > S[0].t - .05 && T(h) - shift < end).length, rec: recN ? rec / recN : null, conf, slots: S.length };
+}
+const POS = (s, spb = 4, bpb = 4, bars = 1) => { const B = Math.floor(s / spb), b = B % bpb + 1, f = s % spb / spb, n = [[0, 'beat '], [.25, 'the e of '], [.5, 'the & of '], [.75, 'the a of '], [1 / 3, 'the 2nd triplet note of '], [2 / 3, 'the 3rd triplet note of ']].find(x => Math.abs(x[0] - f) < .01); return (n ? n[1] + b : `the ${Math.round(f * spb) + 1}. small step of beat ${b}`) + (bars > 1 ? `, bar ${Math.floor(B / bpb) + 1}` : ''); };
+const NAME = { kick: 'kick', snare: 'snare', hh: 'hi-hat', ride: 'ride', crash: 'crash', tom1: 'high tom', tom2: 'mid tom', floor: 'floor tom', pad: 'stroke' }, cap = s => s[0].toUpperCase() + s.slice(1);
+/* looks for mistakes that repeat: takes the one that explains most, removes its effect and looks again */
+function findPatterns(notes, ex, cal) {
+  const all = notes.filter(n => n.dt != null).map(n => ({ ...n, ms: n.dt * 1000 })); if (all.length < 10) return { list: [], bias: 0, sd: 0, in15: 0, n: all.length }; const bias = med(all.map(n => n.ms)), pad = !!ex.lanes.pad; all.forEach(n => n.r = n.ms - bias);
+  const spb = ex.spb || 4, bpb = ex.bpb || 4, N = Object.values(ex.lanes)[0].length, nBars = Math.round(N / spb / bpb), used = l => [...Array(N).keys()].filter(s => l.some(d => ex.lanes[d][s] !== '.')), lane = Object.fromEntries(Object.keys(ex.lanes).map(d => [d, used([d])])), any = used(Object.keys(ex.lanes));
+  // the neighbouring stroke, if it is close enough to belong together; max is in beats
+  const next = (l, s, k, max) => { const i = l.indexOf(s), j = (i + k + l.length) % l.length, g = ((k > 0 ? l[j] - s : s - l[j]) + N) % N || N; return i >= 0 && g / spb <= max + .01 ? l[j] : -1; }, at = (d, s) => s < 0 ? '.' : ex.lanes[d]?.[s] || '.', handAt = s => s < 0 ? null : ex.hands[s], fr = s => s % spb / spb, is = (s, f) => Math.abs(fr(s) - f) < .01, drums = [...new Set(all.map(n => n.d))], G = [];
+  if (drums.length > 1) drums.forEach(d => G.push([`The ${NAME[d]}`, n => n.d === d]));
+  if (ex.hands) ['R', 'L'].forEach(h => { G.push([`Your ${h === 'R' ? 'right' : 'left'} hand`, n => n.hand === h]); G.push([`The second stroke of a double (${h}${h})`, n => n.hand === h && handAt(next(any, n.s, -1, .5)) === h]); });
+  if (ex.hands) G.push(['The second stroke of every double', n => n.hand && handAt(next(any, n.s, -1, .5)) === n.hand]);
+  drums.forEach(d => { const nm = pad ? '' : NAME[d] + ' '; G.push([`Every ${nm}accent`, n => n.d === d && n.l === 'X']); G.push([`Every ${nm}ghost note`, n => n.d === d && n.l === 'o']); G.push([`The ghost note right before a loud ${pad ? 'stroke' : NAME[d]}`, n => n.d === d && n.l === 'o' && 'xX'.includes(at(d, next(lane[d], n.s, 1, .34)))]); G.push([`The ${pad ? 'stroke' : NAME[d]} right after an accent`, n => n.d === d && n.l !== 'X' && at(d, next(lane[d], n.s, -1, .34)) === 'X']); for (const s of lane[d]) G.push([`The ${NAME[d]} on ${POS(s, spb, bpb, nBars)}`, n => n.d === d && n.s === s, 1]); });
+  G.push(['Everything on the e and a', n => is(n.s, .25) || is(n.s, .75)]); G.push(['Everything on the &', n => is(n.s, .5)]); G.push(['The second note of every triplet', n => is(n.s, 1 / 3)]); G.push(['The third note of every triplet', n => is(n.s, 2 / 3)]);
+  const list = []; for (let k = 0; k < 3; k++) {
+    let best = null; for (const [txt, f, one] of G) { const g = all.filter(f), o = all.filter(x => !f(x)), n = g.length; if (n < (one ? 4 : 6) || o.length < 4) continue; const m = mean(g.map(x => x.r)) - mean(o.map(x => x.r)); if (Math.abs(m) < 7) continue; const t = Math.abs(m) / (Math.hypot(sdev(g.map(x => x.r)) / Math.sqrt(n), sdev(o.map(x => x.r)) / Math.sqrt(o.length)) + .6); if (t < 3.2) continue; const v = n * o.length / all.length * m * m * (one ? .92 : 1); if (!best || v > best.v) best = { v, txt, m, n, f, t }; }
+    if (!best) break; const hand = /^Your (right|left) hand$/.exec(best.txt); if (hand && cal) { const g = all.filter(best.f), o = all.filter(x => !best.f(x)); if (Math.abs(mean(g.map(x => x.ms))) < Math.abs(mean(o.map(x => x.ms)))) { const f = best.f; best = { ...best, txt: `Your ${hand[1] === 'right' ? 'left' : 'right'} hand`, m: -best.m, n: o.length, f: x => !f(x) }; } } // name the hand that is further from the click
+    all.filter(best.f).forEach(n => n.r -= best.m); list.push({ txt: best.txt, ms: Math.round(best.m), n: best.n });
+  }
+  const dev = all.map(n => n.ms - bias), tx = all.map(n => n.b + n.s / N), mx = mean(tx), my = mean(dev), sxx = tx.reduce((a, x) => a + (x - mx) ** 2, 0), sl = sxx ? tx.reduce((a, x, i) => a + (x - mx) * (dev[i] - my), 0) / sxx : 0, run = sl * (Math.max(...tx) - Math.min(...tx)), sst = dev.reduce((a, y) => a + (y - my) ** 2, 0), r2 = sst ? sl * sl * sxx / sst : 0;
+  const soft = [], D = (f) => med(all.filter(n => n.db != null && f(n)).map(n => n.db)), C = f => all.filter(n => n.db != null && f(n)).length;
+  drums.forEach(d => { const X = n => n.d === d && n.l === 'X', x = n => n.d === d && n.l === 'x', o = n => n.d === d && n.l === 'o', nm = pad ? 'Accents' : `${cap(NAME[d])} accents`; if (C(X) > 3 && C(x) > 3) { const q = D(X) - D(x); if (q < 5) soft.push(`${nm} are only ${Math.max(0, q).toFixed(0)} dB louder than the other strokes. Aim for 6 or more.`); } if (C(o) > 3 && C(n => X(n) || x(n)) > 3) { const q = D(n => X(n) || x(n)) - D(o); if (q < 9) soft.push(`Ghost notes on the ${NAME[d]} are only ${Math.max(0, q).toFixed(0)} dB softer than the main strokes. Play them lower.`); } });
+  if (ex.hands) { const q = ['x', 'X'].map(l => C(n => n.hand === 'R' && n.l === l) > 3 && C(n => n.hand === 'L' && n.l === l) > 3 ? D(n => n.hand === 'L' && n.l === l) - D(n => n.hand === 'R' && n.l === l) : null).filter(v => v != null), m = mean(q); if (q.length && Math.abs(m) >= 2.5) soft.push(`Your ${m < 0 ? 'left' : 'right'} hand is ${Math.abs(m).toFixed(0)} dB softer.`); }
+  return { list, bias, sd: sdev(dev), in15: dev.filter(v => Math.abs(v) <= 15).length / dev.length, n: all.length, run: Math.abs(run) >= 14 && r2 > .12 ? run : 0, soft };
+}
+function wavFile({ x, sr }) { const b = new ArrayBuffer(44 + x.length * 2), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, x.length * 2, true); for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true); return new Blob([b], { type: 'audio/wav' }); }
+return { HOP, Listener, learnClick, clickFloor, evaluate, findPatterns, mean, NAME, wavFile };
+})();
+
+/* ================= COACH: listens while you practise and says what repeats =================
+   Uses the kits, the delay and the noise level taught in the Coach tab (same storage). It hears the strokes on the metronome's own clock. */
+const CKEY = 'steadify-coach-v1';
+const DRUM_OF = { hh: 'hh', hho: 'hh', ride: 'ride', bell: 'ride', rcr: 'ride', crash: 'crash', crash2: 'crash', stack: 'crash', sn: 'snare', rs: 'snare', xs: 'snare', snr: 'snare', clap: 'snare', t1: 'tom1', t1r: 'tom1', t2: 'tom2', t2r: 'tom2', ft: 'floor', ftr: 'floor', kick: 'kick' };
+const coachData = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(CKEY) || '{}'); } catch (e) { } return { lats: {}, out: 'head', noise: null, kits: [], kit: null, results: [], mic: '', ...d }; };
+const kitReady = k => !!k && Object.values(k.sounds || {}).some(l => l?.length);
+/* which kit fits the notes: a pad for snare-only exercises, a drum kit for the rest */
+function coachKit(d, ex) { const l = d.kits.filter(kitReady).sort((a, b) => (b.id === d.kit) - (a.id === d.kit)); return ex.padOnly ? l.find(k => k.id === d.kit) || l.find(k => k.type === 'pad') || l[0] : l.find(k => k.type === 'kit'); }
+/* the written notes as one row of steps per drum, for the whole pattern */
+function coachScore(g) {
+  const [groups, epb] = NF_TS[g.ts] || NF_TS['4/4'], bpb = groups.reduce((a, b) => a + b, 0) / epb, sw = (g.swing || 50) / 100, ev = []; let padOnly = true;
+  const swing = p => { if (epb !== 2 || sw <= .5) return p; const u = g.swingUnit === '16' ? .5 : 1, k = Math.floor(p / u + 1e-9) * u, f = (p - k) / u; return k + u * (f < .5 ? f * 2 * sw : sw + (f - .5) * 2 * (1 - sw)); };
+  g.measures.forEach((m, mi) => { for (const id in m.hits || {}) for (const c in m.hits[id]) { const d = DRUM_OF[id]; if (!d) continue; const [b, k] = c.split(':').map(Number); if (d !== 'snare') padOnly = false; ev.push({ p: mi * bpb + (groups.slice(0, b).reduce((a, x) => a + x, 0) + k * groups[b] / (m.sub?.[b] || 4)) / epb, d, v: m.hits[id][c], o: !!m.orn?.[id]?.[c], h: m.stick?.[c] || null }); } });
+  if (!ev.length) return null; const spb = [1, 2, 3, 4, 6, 8, 12, 24, 48].find(n => ev.every(e => Math.abs(e.p * n - Math.round(e.p * n)) < .001)) || 48, N = Math.round(g.measures.length * bpb * spb), grid = {}, orn = {}, hand = Array(N).fill('.'), at = {};
+  ev.forEach(e => { const s = Math.round(e.p * spb); (grid[e.d] ||= Array(N).fill('.')); const c = 'xXo'[e.v - 1] || 'x', was = grid[e.d][s]; grid[e.d][s] = was === 'X' || c === 'X' ? 'X' : was === 'x' ? 'x' : c; if (e.o) (orn[s] ||= {})[e.d] = 1; if (e.h) hand[s] = e.h; at[s] = swing(e.p); });
+  const lanes = Object.fromEntries(Object.entries(grid).map(([d, a]) => [d, a.join('')])); return { lanes, hands: hand.some(h => h !== '.') ? hand.join('') : null, spb, bpb, orn, at, N, beats: g.measures.length * bpb, padOnly };
+}
+/* the hands: the letters in the notes, or the sticking of the exercise repeated over them; swapped when it is led with the left */
+function coachHands(ex, e) {
+  if (!ex || validNotefy(e.notefy)) return ex; if (!ex.hands && ex.padOnly && e.sticking) { const h = parseStk(notationOf(e).s).notes.filter(n => /[RL]/i.test(n.c || '')).map(n => n.c.toUpperCase()), o = Object.keys(ex.at).map(Number).sort((a, b) => a - b); if (h.length && o.length % h.length === 0) { const a = Array(ex.N).fill('.'); o.forEach((s, i) => a[s] = h[i % h.length]); ex.hands = a.join(''); } }
+  if (ex.hands && mirrorSticking('R', e) === 'L') ex.hands = ex.hands.replace(/[RL]/g, c => c === 'R' ? 'L' : 'R'); return ex;
+}
+const onPad = ex => ({ ...ex, lanes: { pad: ex.lanes.snare }, orn: Object.fromEntries(Object.entries(ex.orn).map(([s]) => [s, { pad: 1 }])) });
+const canCoach = e => !!e && cur().kind === 'drums' && (validNotefy(e.notefy) || !!scoreOf(e) || hasNotation(e)) && !!(e.currentBpm || e.startBpm);
+/* where it is on: for the whole session, for one exercise, or for everything in Practice */
+const coachAll = () => S.settings.coach === 'all';
+const coachOn = (e, p) => canCoach(e) && (p && typeof p.coach === 'boolean' && p.level !== 'single' ? p.coach && e.coach !== false : typeof e.coach === 'boolean' ? e.coach && S.settings.coach !== 'off' : coachAll());
+function setCoach(e, on) { e.coach = on; if (on && (S.settings.coach || 'off') === 'off') S.settings.coach = 'sel'; save(); if (on) coachNeeds(e); }
+async function coachNeeds(e) { // what is missing before it can listen
+  const d = coachData(), g = e && await grooveFrom(e), ex = g && coachScore(g), kit = ex ? coachKit(d, ex) : d.kits.find(kitReady); if (kit && d.noise) return true;
+  openSheet(`<h3>First teach the coach your ${ex?.padOnly ? 'pad' : 'kit'}</h3><p>It has to know how your ${ex?.padOnly ? 'pad sounds' : 'drums sound'} through this phone. It takes a few minutes and is saved for next time.</p><ol class="muted" style="padding-left:20px;line-height:1.7"><li>Microphone: the noise in the room</li><li>Sound delay: one minute</li><li>${ex?.padOnly ? 'Pad: 3 sounds' : 'Kit: each drum a few times'}</li></ol><button class="btn primary block" id="ct_go">Teach it now</button><button class="btn block" style="margin-top:8px" data-a="closeSheet">Later</button>`, bg => { $('#ct_go', bg).onclick = () => { closeSheet(); go('coach'); }; }); return false;
+}
+const Coach = {
+  st: null, src: null, node: null, L: null, run: null, items: new Map(), arming: false, wav: null, note: '', scores: new Map(),
+  async open(d) { // the microphone, on the metronome's own clock
+    if (this.st) return true; const c = Metro.ctx; if (!navigator.mediaDevices?.getUserMedia) { this.note = 'No access to the microphone here'; return false; }
+    Metro.release(); try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }
+    const want = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }, ask = a => navigator.mediaDevices.getUserMedia({ audio: a });
+    try { this.st = await ask(d.mic ? { ...want, deviceId: { exact: d.mic } } : want); } catch (e) { try { if (e.name === 'NotAllowedError') throw e; this.st = await ask(want); } catch (x) { this.note = 'The microphone is not allowed. Allow it for steadify in the settings of the phone.'; return false; } }
+    const got = (x, f) => { try { this.hear(x, f); } catch (e) { this.note = 'Something went wrong while listening'; this.run = null; } }; this.src = c.createMediaStreamSource(this.st); const mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
+    try {
+      if (!this.mod) { const u = URL.createObjectURL(new Blob([`registerProcessor('coach-tap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0;this.f=0;this.on=true;this.port.onmessage=()=>{this.on=false}}process(i){const c=i[0][0];if(!this.n)this.f=currentFrame;if(c)this.b.set(c,this.n);else this.b.fill(0,this.n,this.n+128);this.n+=128;if(this.n>=1024){this.port.postMessage([this.b.slice(),this.f]);this.n=0}return this.on}})`], { type: 'text/javascript' })); await c.audioWorklet.addModule(u); this.mod = true; }
+      this.node = new AudioWorkletNode(c, 'coach-tap', { numberOfInputs: 1, numberOfOutputs: 1 }); this.node.port.onmessage = e => got(e.data[0], e.data[1]);
+    } catch (e) { let f = 0; this.node = c.createScriptProcessor(1024, 1, 1); this.node.onaudioprocess = ev => { const t = Math.round((ev.playbackTime || c.currentTime) * c.sampleRate); f = !f || Math.abs(t - f) > 4096 ? t : f; got(ev.inputBuffer.getChannelData(0).slice(), f); f += 1024; }; }
+    this.src.connect(this.node); this.node.connect(mute); await c.resume().catch(() => { }); return true;
+  },
+  close() { this.st?.getTracks().forEach(t => t.stop()); this.st = null; try { if (this.node?.port) { this.node.port.onmessage = null; this.node.port.postMessage('end'); } else if (this.node) this.node.onaudioprocess = null; this.src?.disconnect(); this.node?.disconnect(); } catch (e) { } this.L = this.src = this.node = null; this.run = null; this.live = false; },
+  score(e) { const k = e.id + '|' + (e.notefy || '') + (e.sticking || '') + JSON.stringify(scoreOf(e)?.bars || '') + (e.noteVal || '') + mirrorSticking('R', e); if (!this.scores.has(k)) this.scores.set(k, grooveFrom(e).then(g => g && coachHands(coachScore(g), e)).catch(() => null)); return this.scores.get(k); },
+  reset() { this.items = new Map(); this.note = ''; this.wav = null; },
+  /* before the metronome starts */
+  async arm() {
+    const P = Player, l = (isWarm(P.cur()) ? P.plan.items.filter(isWarm) : [P.cur()]).map(i => exById(i.exId)).filter(e => coachOn(e, P.plan)); this.live = false; this.note = ''; if (!l.length) return;
+    const d = this.d = coachData(), sc = await Promise.all(l.map(e => this.score(e))); this.ready = new Map(); l.forEach((e, i) => { const ex = sc[i], kit = ex && coachKit(d, ex); if (kit) this.ready.set(e.id, { ex: ex.padOnly && kit.type === 'pad' ? onPad(ex) : ex, kit }); });
+    if (!this.ready.size || !d.noise) { this.note = 'need'; return; } if (!await this.open(d)) return;
+    const c = Metro.ctx, sr = c.sampleRate; this.spk = d.out === 'spk'; this.clicks = []; this.print = null; this.learned = !this.spk; this.hops = []; this.hits = []; this.fed = 0; this.L = new CoachCore.Listener(sr, d.noise, h => { this.hits.push(h); this.count(h); }, this.spk ? 14 : 62); this.raw = this.spk ? new CoachCore.Listener(sr, d.noise, () => { }, 62) : null; if (this.raw) this.raw.raw = true; this.live = true; this.n = 0;
+  },
+  hear(x, f) { if (!this.live) return; if (!this.spk) return this.L.push(x, f); this.raw.push(x, f); if (this.raw.end - (this.fed || this.raw.start) > 1.2 * this.raw.sr) this.feed(); },
+  /* the phone plays the metronome: learn its picture in the count-in, then take it away piece by piece */
+  feed(all) {
+    const R = this.raw, sr = R.sr, get = (a, b) => { const o = new Float32Array(Math.max(0, b - a)); for (let i = 0; i < o.length; i++) o[i] = R.buf[(a + i) % R.N]; return o; }, W = this.W ||= 0;
+    if (!this.learned) { const need = Math.max(3, Metro.lead || 4), w = Math.floor(Math.min(60 / Metro.bpm * .95, .42) * sr); if (this.clicks.length < need || R.end < this.clicks[need - 1] + w) return; const a = Math.max(R.start, this.clicks[0] - Math.round(.06 * sr)); this.print = CoachCore.learnClick(get(a, this.clicks[need - 1] + w), this.clicks.slice(0, need).map(c => c - a), w, sr); this.learned = true; this.fed = a; this.L.floorAt = this.print ? CoachCore.clickFloor(this.print, this.hops) : null; }
+    const p = this.print, to = R.end; if (to - this.fed < sr * .05) return; const from = Math.max(this.fed, R.start, R.end - R.N), y = get(from, to); if (!this.L.end) this.h0 = from;
+    if (p) { this.clicks.forEach(c => { if (c + p.W > from && c < to) for (let i = Math.max(0, from - c); i < p.W && c + i < to; i++) y[c + i - from] -= p.T[i]; }); this.hops.length = 0; this.clicks.forEach(c => { if (c + p.W > from - sr * .1 && c < to) this.hops.push((c - this.h0) / CoachCore.HOP); }); }
+    for (let i = 0; i < y.length; i += 1024) this.L.push(y.subarray(i, i + 1024), from + i); this.fed = to; this.clicks = this.clicks.filter(c => c > to - sr * 2);
+  },
+  count(h) { if ((h.hi ?? h.lo) < (this.run?.beats[0]?.t ?? 1e9)) return; this.n++; const b = $('#coachN'); if (b) b.textContent = this.n; },
+  /* called by the metronome */
+  click(t) { // the same click every time, so that it can be taken away
+    if (!this.live || !this.spk) return false; const c = Metro.ctx; t = Math.round(t * c.sampleRate) / c.sampleRate; const o = c.createOscillator(), g = c.createGain(), v = (S.settings.volume ?? .8) * .5; o.type = 'square'; o.frequency.value = 1500; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .0008); g.gain.exponentialRampToValueAtTime(.0001, t + .035); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .05); this.clicks.push(Math.round(t * c.sampleRate)); return true;
+  },
+  beat(p, t, bpm) { // p = beats since the exercise began, negative in the count-in
+    if (!this.live) return; if (this.run && p <= this.run.last) this.cut(t); if (!this.run) { const P = Player, id = (P.switching ? P.peek()?.it : P.cur())?.exId, r = this.ready.get(id); this.run = { id, r, beats: [], last: -1e9 }; }
+    this.run.last = p; if (p >= 0) this.run.beats.push({ t, d: 60 / bpm, bpm });
+  },
+  cut(t) { const r = this.run; this.run = null; if (r?.r && r.beats.length > 3) (this.done ||= []).push({ ...r, end: t }); if (this.done?.length && t != null) setTimeout(() => { if (this.live && this.spk) this.feed(); this.work(); }, 1000); },
+  /* the metronome stopped: wait for the last strokes to arrive, then compare */
+  async stop() {
+    if (!this.live || this.stopping) return this.stopping; const c = Metro.ctx, t = c.currentTime; this.cut(null); if (this.done?.length) this.done[this.done.length - 1].end ??= t; const lat = (this.d.lats[this.d.out]?.ms ?? 250) / 1000;
+    return this.stopping = (async () => { await new Promise(r => setTimeout(r, 1000 * (lat + .25))); if (this.spk) this.feed(true); this.live = false; if (this.L?.end) { const f = this.L.end; this.L.push(new Float32Array(Math.round(this.L.sr * .2)), f); this.keep(f); } this.work(); this.stopping = null; })();
+  },
+  keep(end) { const L = this.raw || this.L, n = Math.min(L.end - L.start, L.N, Math.round(60 * L.sr)), x = new Float32Array(n), a = L.end - n; for (let i = 0; i < n; i++) x[i] = L.buf[(a + i) % L.N]; this.wav = { x, sr: L.sr }; },
+  work() { // written strokes with their times, next to what was heard
+    const l = (this.done || []).splice(0), d = this.d, lat = d.lats[d.out]?.ms; l.forEach(r => {
+      const { ex, kit } = r.r, slots = [], bt = r.beats, end = r.end ?? 1e9; let loop = 0;
+      const time = p => { const i = Math.floor(p + 1e-9), b = bt[i]; if (!b) return null; const n = bt[i + 1]; return b.t + (p - i) * (n ? n.t - b.t : b.d); }, S0 = Object.keys(ex.at).map(Number).sort((a, b) => a - b);
+      for (; loop * ex.beats < bt.length; loop++) for (const s of S0) { const t = time(loop * ex.beats + ex.at[s]); if (t == null || t > end - .06) continue; const set = Object.keys(ex.lanes).filter(k => ex.lanes[k][s] !== '.'); if (set.length) slots.push({ t, b: loop, s, set, hand: ex.hands && ex.hands[s] !== '.' ? ex.hands[s] : null, orn: ex.orn[s], lv: Object.fromEntries(set.map(k => [k, ex.lanes[k][s]])) }); }
+      if (slots.length < 4) return; const a = slots[0].t - .1, z = slots[slots.length - 1].t + .6, hits = this.hits.filter(h => { const t = h.hi ?? h.lo; return t > a && t < z; }), e = CoachCore.evaluate(hits, slots, lat == null ? null : lat / 1000, kit.sounds);
+      const it = this.items.get(r.id) || { id: uid(), ex, kit, notes: [], slots: 0, extra: 0, rec: 0, recN: 0, conf: {}, clip: 0, bpm: [], loops: 0, off: null }; this.items.set(r.id, it);
+      // bars where nothing much was played were a rest, not a mistake
+      const cells = ex.bpb * ex.spb, key = n => n.b * 1e4 + Math.floor(n.s / cells), heard = {}; e.notes.forEach(n => { const h = heard[key(n)] ||= [0, 0]; h[1]++; if (n.heard) h[0]++; }); const use = e.notes.filter(n => { const h = heard[key(n)]; return h[0] / h[1] >= .4; });
+      it.bars = (it.bars || 0) + Object.values(heard).filter(h => h[0] / h[1] >= .4).length; it.notes.push(...use.map(n => ({ ...n, b: n.b + it.loops }))); it.loops += loop; it.extra += e.extra; if (e.rec != null) { it.rec += e.rec * e.slots; it.recN += e.slots; } for (const k in e.conf) it.conf[k] = (it.conf[k] || 0) + e.conf[k]; it.clip += hits.filter(h => h.clip > 2).length; it.bpm.push(...bt.map(b => b.bpm)); if (this.print) it.off = +this.print.db.toFixed(1); it.dirty = true;
+    }); const first = Math.min(this.run?.beats[0]?.t ?? 1e9, ...(this.done || []).map(r => r.beats[0]?.t ?? 1e9)); this.hits = first < 1e9 ? this.hits?.filter(h => (h.hi ?? h.lo) > first - 1) || [] : this.run ? this.hits : [];
+  },
+  /* the finished picture of one exercise, saved with it */
+  result(id) {
+    const it = this.items.get(id), e = exById(id); if (!it || !e) return null; const all = S.coachLog ||= [], old = all.find(r => r.id === it.id); if (!it.dirty) return old || null; it.dirty = false;
+    const d = this.d, cal = !!d.lats[d.out], p = CoachCore.findPatterns(it.notes, it.ex, cal), map = {}, dt = {}; it.notes.forEach(n => { if (n.dt != null) (dt[n.d + n.s] ||= []).push(n.dt * 1000 - p.bias); }); for (const k in dt) map[k] = +CoachCore.mean(dt[k]).toFixed(1);
+    const { at, orn, ...score } = it.ex, r = { id: it.id, at: Date.now(), exId: id, ex: e.name, kit: it.kit.name, bpm: Math.min(...it.bpm), top: Math.max(...it.bpm), bars: it.bars, cal, out: d.out, off: it.off, score, p, map, heard: it.notes.filter(n => n.heard).length, want: it.notes.length, extra: it.extra, rec: it.recN ? it.rec / it.recN : null, conf: it.conf, clip: it.clip, note: old?.note };
+    if (it.notes.length < 8) return null; if (old) Object.assign(old, r); else all.push(r); if (all.length > 80) S.coachLog = all.slice(-80); save();
+    try { const x = coachData(), o = { ...r, src: 'practice', raw: it.notes.slice(-500).map(n => [n.d, n.l, n.b, n.s, n.dt == null ? null : +(n.dt * 1000).toFixed(1), n.db == null ? null : +n.db.toFixed(1), n.heard ? 1 : 0]) }; x.results = [...x.results.filter(q => q.id !== r.id), o].slice(-25); localStorage.setItem(CKEY, JSON.stringify(x)); } catch (q) { }
+    return old || r;
+  },
+  results() { return [...this.items.keys()].map(id => this.result(id)).filter(Boolean); },
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && Coach.st) { if (Player.running && Player.plan) Player.toggle(); Coach.stop()?.then?.(() => Coach.close()) || Coach.close(); } });
+/* ----- what it says ----- */
+const cMs = v => Math.round(Math.abs(v));
+const coachOver = p => `±${p.sd.toFixed(0)} ms · ${Math.round(p.in15 * 100)}% of strokes within 15 ms`;
+function coachLines(r, max = 9) {
+  const p = r.p, l = [...p.list.map(x => `<div class="co-p"><b class="${x.ms < 0 ? 'e' : 'l'}">${cMs(x.ms)} ms</b><span><b>${esc(x.txt)} ${x.ms < 0 ? 'comes early' : 'comes late'}</b><span class="small muted">compared with your other strokes, ${x.n}×</span></span></div>`), ...(p.run ? [`<div class="co-p"><b>Tempo</b><span>You ${p.run < 0 ? 'rush' : 'drag'} over time, ${cMs(p.run)} ms by the end.</span></div>`] : []), ...p.soft.map(x => `<div class="co-p"><b>Volume</b><span>${esc(x)}</span></div>`)];
+  return l.slice(0, max).join('') || '<p style="margin:8px 0 0">No mistake repeats often enough to mention.</p>';
+}
+const coachSum = r => r.p.n < 10 ? `<p style="margin:8px 0 0">Too few strokes were heard (${r.heard} of ${r.want}). Move the phone closer, or teach the kit again.</p>` : `<div style="font-weight:800;margin-top:4px">${coachOver(r.p)}</div>${r.cal && cMs(r.p.bias) >= 5 ? `<div class="small">As a whole ${cMs(r.p.bias)} ms ${r.p.bias < 0 ? 'before' : 'behind'} the click</div>` : ''}${coachLines(r, 3)}`;
+const coachCard = (r, head) => `<div class="card co-card"><div class="row between"><b>${icon('wave')} ${head}</b><button class="linkbtn small" data-a="coachOpen" data-id="${r.id}">Details</button></div>${coachSum(r)}</div>`;
+function coachGrid(r) { // one block per bar, only the steps that hold something
+  const { lanes, hands, spb, bpb, N } = r.score, ds = ['crash', 'hh', 'ride', 'tom1', 'tom2', 'floor', 'snare', 'kick', 'pad'].filter(d => lanes[d]), cells = spb * bpb, nm = { crash: 'Crash', hh: 'Hi-hat', ride: 'Ride', tom1: 'Tom 1', tom2: 'Tom 2', floor: 'Floor', snare: 'Snare', kick: 'Kick', pad: '' }; let out = '';
+  for (let b = 0; b * cells < N && b < 8; b++) { const st = [...Array(cells).keys()].map(i => b * cells + i).filter(s => s % spb === 0 || ds.some(d => lanes[d][s] !== '.')), pad = ds[0] === 'pad';
+    out += `${N > cells ? `<div class="small muted" style="margin-top:10px">Bar ${b + 1}</div>` : ''}<div class="co-g" style="grid-template-columns:${pad ? 0 : 44}px repeat(${st.length},minmax(0,1fr))">${ds.map(d => `<b>${nm[d]}</b>${st.map(s => { const c = lanes[d][s], m = r.map[d + s]; return `<span class="${s % spb ? '' : 'q'}">${c === '.' ? '' : `<i class="${c} ${m == null ? 'none' : m < -7 ? 'e' : m > 7 ? 'l' : 'g'}"></i>`}</span>`; }).join('')}<b></b>${st.map(s => { const m = r.map[d + s]; return `<small>${m == null ? '' : (m > 0 ? '+' : '') + Math.round(m)}</small>`; }).join('')}`).join('')}${hands ? `<b></b>${st.map(s => `<em class="${hands[s] === 'L' ? 'stk-l' : ''}">${hands[s] === '.' ? '' : hands[s]}</em>`).join('')}` : ''}</div>`; }
+  return out;
+}
+const coachById = id => (S.coachLog || []).find(r => r.id === id);
+A.coachOpen = el => {
+  const r = coachById(el.dataset.id); if (!r) return; const nm = CoachCore.NAME, wav = Coach.wav && Coach.items.get(r.exId)?.id === r.id && (UI.plan || Player.plan || current === 'summary'), under = $('#sheet'), html = `<h3>${esc(r.ex)}</h3><p class="small muted">${esc(r.kit)} · ${r.bpm}${r.top > r.bpm ? '–' + r.top : ''} BPM · ${r.bars} ${r.bars === 1 ? 'bar' : 'bars'} · ${new Date(r.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+    ${r.p.n < 10 ? coachSum(r) : `<div class="stats"><div class="stat"><div class="v">±${r.p.sd.toFixed(0)} ms</div><div class="k">How much your timing varies</div></div><div class="stat"><div class="v">${Math.round(r.p.in15 * 100)}%</div><div class="k">Strokes within 15 ms</div></div></div>${r.cal ? `<p style="font-weight:800">${cMs(r.p.bias) < 5 ? 'As a whole you play right on the click.' : `As a whole you play ${cMs(r.p.bias)} ms ${r.p.bias < 0 ? 'before' : 'behind'} the click.`}</p>` : ''}
+    <h3 style="margin-top:18px">What repeats</h3>${coachLines(r)}<h3 style="margin-top:18px">Stroke by stroke</h3>${coachGrid(r)}<p class="small muted"><span class="co-k e"></span>early <span class="co-k g"></span>within 7 ms <span class="co-k l"></span>late. Average in ms, compared with your own middle. A ring: heard together with a louder drum, or not heard.</p>`}
+    <h3 style="margin-top:18px">How well it heard you</h3><p class="small">${r.heard} of ${r.want} notes${r.extra ? `, ${r.extra} extra sounds` : ''}.${r.rec != null ? ` The right drum was recognised in ${Math.round(r.rec * 100)}% of strokes.` : ''}${r.off != null ? ` The metronome was taken out (${Math.round(r.off)} dB quieter).` : ''}</p>${Object.entries(r.conf).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, n]) => `<p class="small muted">${c.split('>').map(s => s.split('+').map(d => nm[d]).join(' + ')).join(' heard as ')} (${n}×)</p>`).join('')}${r.clip ? `<p class="small" style="color:var(--danger,#FF9A94)">${r.clip} strokes were too loud for the microphone. Move the phone further away.</p>` : ''}
+    <label class="field" style="margin-top:14px"><span>Does it match what you felt?</span><textarea class="input" id="co_n" maxlength="600" style="min-height:76px" placeholder="For example: I rushed the fill and it did not say so">${esc(r.note || '')}</textarea></label>
+    <button class="btn block" id="co_s">${icon('share')} Share ${wav ? 'with the recording' : 'this result'}</button>${wav ? '<div class="hint">The last minute of sound. It disappears when you leave.</div>' : ''}<button class="btn primary block" style="margin-top:10px" id="co_x">Close</button>`;
+  // on top of the rating sheet, which stays as it is
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = under ? 'sheet2' : 'sheet'; bg.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`; document.body.appendChild(bg); const end = () => { bg.remove(); if (!under && current === 'exercise') rerender(); }; bg.addEventListener('click', ev => { if (ev.target === bg) end(); }); $('#co_x', bg).onclick = end;
+  $('#co_n', bg).oninput = ev => { r.note = ev.target.value.trim(); save(); try { const x = coachData(), o = x.results.find(q => q.id === r.id); if (o) { o.note = r.note; localStorage.setItem(CKEY, JSON.stringify(x)); } } catch (e) { } };
+  $('#co_s', bg).onclick = async () => { const day = dayKey(), x = coachData(), f = [new File([JSON.stringify({ v: 1, ua: navigator.userAgent, lats: x.lats, out: x.out, noise: x.noise, results: [x.results.find(q => q.id === r.id) || r] })], `steadify-coach-${day}.txt`, { type: 'text/plain' })]; if (wav) f.push(new File([CoachCore.wavFile(Coach.wav)], `coach-${day}-${r.bpm}.wav`, { type: 'audio/wav' })); if (navigator.canShare?.({ files: f })) return navigator.share({ files: f }).catch(() => { }); f.forEach(q => { const a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = q.name; a.click(); }); };
+};
+/* ----- switches ----- */
+function coachBar() { // Practice
+  if (cur().kind !== 'drums') return ''; const v = S.settings.coach || 'off', d = coachData(), k = d.kits.filter(kitReady), kit = k.find(x => x.id === d.kit) || k[0], n = EX().filter(e => canCoach(e) && e.coach).length;
+  return `<div class="card co-bar"><div class="row between"><b>${icon('wave')} Coach</b><div class="seg" style="width:196px">${[['off', 'Off'], ['sel', 'Selected'], ['all', 'All']].map(([q, l]) => `<button class="${v === q ? 'on' : ''}" aria-pressed="${v === q}" data-a="coachSet" data-k="${q}">${l}</button>`).join('')}</div></div>
+    <div class="small muted" style="margin-top:8px">${v === 'off' ? 'Listens through the microphone and tells you which strokes come early or late.' : v === 'all' ? 'Listens to every exercise that has notes.' : n ? `Listens to ${n} ${n === 1 ? 'exercise' : 'exercises'}. Tap the wave at an exercise to add or remove it.` : 'Tap the wave at an exercise you want it to listen to.'}</div>
+    ${v === 'off' ? '' : `<div class="row between small" style="margin-top:8px"><span class="${kit && d.noise ? 'muted' : ''}" style="${kit && d.noise ? '' : 'color:var(--primary);font-weight:800'}">${kit && d.noise ? `${esc(kit.name)} · click from ${d.out === 'spk' ? 'this phone' : 'headphones'}` : 'It does not know your kit yet'}</span><button class="linkbtn" data-a="go" data-v="coach">${kit && d.noise ? 'Change' : 'Teach it'}</button></div>`}</div>`;
+}
+A.coachSet = el => { S.settings.coach = el.dataset.k; save(); rerender(); if (el.dataset.k === 'all') coachNeeds(); };
+const coachBtn = (e, p) => canCoach(e) && (S.settings.coach || 'off') !== 'off' ? `<button class="iconbtn co-t ${coachOn(e, p) ? 'on' : ''}" style="width:34px" data-a="coachTog" data-id="${e.id}" aria-pressed="${coachOn(e, p)}" aria-label="Coach listens to ${esc(e.name)}">${icon('wave')}</button>` : '';
+A.coachTog = el => { const e = exById(el.dataset.id); setCoach(e, !coachOn(e)); rerender(); };
+function coachEx(e) { // exercise detail
+  if (cur().kind !== 'drums') return ''; const can = canCoach(e), on = coachOn(e), r = (S.coachLog || []).filter(x => x.exId === e.id).slice(-1)[0];
+  return `<div class="card row between" style="margin-top:12px"><div><b>${icon('wave')} Coach</b><div class="small muted">${can ? 'Listens while you practice this and says what repeats' : 'Needs notes and a tempo to compare you with'}</div></div>${can ? switchBtn(on, `data-a="coachTog" data-id="${e.id}"`, 'Coach') : ''}</div>${r ? coachCard(r, 'Last time') : ''}`;
+}
+const coachPlan = p => { if (cur().kind !== 'drums') return ''; const l = p.items.map(i => exById(i.exId)).filter(canCoach), on = typeof p.coach === 'boolean' ? p.coach : l.some(e => coachOn(e)); return l.length ? `<div class="card row between" style="margin-top:12px"><div><b>${icon('wave')} Coach in this session</b><div class="small muted">${on ? `Listens to ${l.filter(e => coachOn(e, p)).length} of ${l.length} exercises with notes` : 'Off'}</div></div>${switchBtn(on, 'data-a="coachPlan"', 'Coach in this session')}</div>` : ''; };
+A.coachPlan = () => { const p = UI.plan, on = typeof p.coach === 'boolean' ? p.coach : p.items.some(i => coachOn(exById(i.exId))); p.coach = !on; const s = S.plans.find(x => x.id === p.id); if (s) s.coach = p.coach; if (p.coach) p.items.forEach(i => { const e = exById(i.exId); if (e && e.coach === false) delete e.coach; }); save(); rerender(); if (p.coach) coachNeeds(); };
+/* the player */
+function coachPill() {
+  const e = exById(Player.cur()?.exId); if (!canCoach(e)) return ''; const on = coachOn(e, Player.plan), C = Coach, t = !on ? 'Coach is off' : C.note === 'need' ? 'Coach does not know your kit' : C.note ? esc(C.note) : C.arming ? 'Turning the microphone on' : Player.running && C.live ? (C.spk && Metro.beatPos() < 0 ? 'Quiet, learning the click' : `Listening · <span id="coachN">${C.n || 0}</span>`) : 'Coach will listen';
+  return `<button class="co-pill ${on ? 'on' : ''} ${on && Player.running && C.live ? 'live' : ''}" data-a="${on && C.note === 'need' ? 'coachTeach' : 'coachHere'}">${icon('wave')}<span>${t}</span></button>`;
+}
+const paintPill = () => { const b = $('#coachPill'); if (b) b.innerHTML = coachPill(); };
+A.coachTeach = () => { if (Player.running) Player.toggle(); coachNeeds(exById(Player.cur()?.exId)); };
+A.coachHere = () => { if (Player.running) return toast('Pause first'); const e = exById(Player.cur().exId), on = coachOn(e, Player.plan); if (typeof Player.plan.coach === 'boolean') Player.plan.coach = undefined; setCoach(e, !on); Coach.note = ''; paintPill(); };
+/* the rating sheet waits for the last strokes, then shows what the coach heard */
+async function coachInto(box, id) { if (!box || !Coach.d || !(Coach.items.has(id) || Coach.live || Coach.stopping)) return; box.innerHTML = '<div class="card co-card small muted">The coach is working it out…</div>'; await Coach.stop(); await Coach.stopping; const r = Coach.result(id); if (box.isConnected) box.innerHTML = r ? coachCard(r, 'Coach') : ''; }
+async function coachSummary() { const box = $('#coachSum'); if (!box) return; await Coach.stopping; const l = Coach.results(); if (box.isConnected && l.length) box.innerHTML = `<h2>Coach</h2>${l.map(r => coachCard(r, esc(r.ex))).join('')}`; }
 const Ear = {
   on: null, f: null, kind: null, app: null, job: null, awake: false, iv: 0, busy: false,
   load(kind) { // one hidden notefy per instrument, kept ready so that a tap can start the sound at once
@@ -3253,7 +3795,7 @@ function focusView() {
     <div class="orb-row" data-tb><div class="orb-side"><button data-hold class="one" data-a="mBpm" data-d="-1" aria-label="1 BPM slower">−</button></div>
       <button class="orb" id="orb" data-tempo aria-label="Type the tempo"><i class="flash"></i><b class="orb-count" id="orbCount"></b><span class="orb-bpm" id="mbpm" data-num>${Metro.bpm}</span><span class="orb-l">BPM${icon('edit')}</span><span class="orb-t" id="ptimer">${fmtTime(P.target() - P.itemSec)}</span></button>
       <div class="orb-side"><button data-hold data-plus class="one" data-a="mBpm" data-d="1" aria-label="1 BPM faster">+</button></div></div>
-    <div class="small muted center" id="mdelta">${bpmLabel(e)}</div>
+    <div class="small muted center" id="mdelta">${bpmLabel(e)}</div><div id="coachPill">${coachPill()}</div>
     <div class="row between" style="margin-top:10px">${pMinStep(it)}${canFull(e) ? `<button class="btn small" data-a="fullOn">${icon('expand')} Full page</button>` : ''}</div>
     <button class="chip" id="nudge" data-a="mBpm" data-d="3" style="display:${P.nudge ? 'block' : 'none'};margin:8px auto 0;border-color:var(--primary);color:var(--primary)">Warmed up? Try +3 BPM</button>
     <div class="fxn" style="margin-top:12px">${own ? `${abcChips(e)}<div id="pstk">${warmPattern(e, it, true)}</div>` : ''}${e.sticking ? (own ? '' : stkBlock(e)) + leadToggle(e) : ''}${!own && validNotefy(e.notefy) ? `<div class="note-card muted center" data-nfpic="${e.id}">Loading notation…</div>` : ''}${pagesHTML(e, true)}</div>
@@ -3293,7 +3835,7 @@ function fullView() {
   const P = Player, it = P.cur(), e = exById(it.exId);
   return `<div class="fp"><div class="fp-top"><button class="iconbtn" data-a="fullOff" aria-label="Close full page">${icon('shrink')}</button><div class="fp-t" id="ptimer">${fmtTime(P.target() - P.itemSec)}</div>
       <div class="stepper" data-tb><button data-hold data-a="mBpm" data-d="-1" aria-label="1 BPM slower">−</button><button class="tnum" data-tempo aria-label="Type the tempo"><span id="mbpm" data-num>${Metro.bpm}</span><small>BPM</small></button><button data-hold data-plus data-a="mBpm" data-d="1" aria-label="1 BPM faster">+</button></div></div>
-    ${isAbc(e) ? `<div style="padding:0 12px">${abcChips(e)}</div>` : ''}<div class="fp-sc" id="fpSc" ${fullKind(e) === 'img' ? '' : 'data-live'}>${fullNotes(e)}</div>
+    <div id="coachPill">${coachPill()}</div>${isAbc(e) ? `<div style="padding:0 12px">${abcChips(e)}</div>` : ''}<div class="fp-sc" id="fpSc" ${fullKind(e) === 'img' ? '' : 'data-live'}>${fullNotes(e)}</div>
     <div class="fp-bot"><button class="btn primary grow" id="pplay" data-a="pToggle">${P.running ? icon('pause') + ' Pause' : icon('play') + (P.itemSec > 0 ? ' Resume' : ' Start')}</button><button class="btn ${P.clickOn() ? 'primary' : ''}" id="mtoggle" data-a="mToggle" aria-label="Click">${metroIcon(P.clickOn())}</button><button class="btn" data-a="pDone" aria-label="Done with this one">${icon('check')}</button></div></div>`;
 }
 const barFlash = (o, b) => { if (!o?.animate || Metro.bpm > 220 && b) return; const c = b ? 'var(--ink)' : 'var(--beat1)'; o.animate([{ boxShadow: `0 0 0 ${b ? 2 : 4}px ${c}` }, { boxShadow: '0 0 0 0 transparent' }], { duration: Math.min(300, 45000 / Metro.bpm), easing: 'ease-out' }); };
@@ -3547,7 +4089,7 @@ function rudFix() {
 /* ================= session player ================= */
 const Player = {
   plan: null, idx: 0, itemSec: 0, running: false, last: 0, iv: null, entries: [], startedAt: 0, rated: false,
-  begin(plan) { UI._streakBefore = streakInfo().streak; this.plan = plan; this.idx = 0; this.entries = []; this.startedAt = Date.now(); this.round = 1; this.extra = []; this.warmBpm = planWarm(plan); this.resetItem(); this.running = false; nfPrepare(plan); },
+  begin(plan) { UI._streakBefore = streakInfo().streak; this.plan = plan; this.idx = 0; this.entries = []; this.startedAt = Date.now(); this.round = 1; this.extra = []; this.warmBpm = planWarm(plan); Coach.reset(); this.resetItem(); this.running = false; nfPrepare(plan); },
   resetItem() { this.itemSec = 0; this.autoSec = 0; this.switching = null;
     if (isWarm(this.cur())) { this.warmSetup(); return; }
     Metro.sub = Metro.userSub; Metro.beats = beatsOf(exById(this.cur()?.exId)); Metro.mode = this.clocked() && S.settings.click === false ? 'off' : 'sub'; this.rated = false; this.nudge = false; this.nudged = false; const e = exById(this.cur()?.exId); Metro.bpm = e?.currentBpm || e?.startBpm || Metro.bpm || 80; },
@@ -3575,7 +4117,7 @@ const Player = {
     const n = this.peek(); this.commitWarm();
     if (!n) return this.end();
     this.idx = n.idx; this.round = n.round; this.warmBpm = n.bpm; this.resetItem();
-    if (!isWarm(n.it)) { this.running = false; clearInterval(this.iv); Metro.stop(); Awake.pause(); }
+    if (!isWarm(n.it)) { this.running = false; clearInterval(this.iv); Metro.stop(); Coach.stop(); Awake.pause(); }
     this.paint(true); scrollTo(0, 0);
   },
   warmTick() {
@@ -3598,15 +4140,19 @@ const Player = {
   autoUp(e) { const v = Metro.bpm + (e.step || 3); return Metro.bpm >= 320 || (e.targetBpm && Metro.bpm >= e.targetBpm) ? Metro.bpm : Math.min(v, e.targetBpm || 320); },
   cur() { return this.plan?.items[this.idx]; },
   target() { return (this.cur()?.min || 1) * 60; },
+  async count() { // the coach needs the microphone before the count-in
+    Coach.arming = true; paintPill(); try { await Coach.stopping; await Coach.arm(); } catch (e) { Coach.live = false; } Coach.arming = false; if (!this.running) { Coach.live = false; return; }
+    this.last = performance.now(); Metro.start(Metro.beats * (Coach.live && Coach.spk && Metro.beats < 4 ? 2 : 1)); paintPill(); if (Coach.live) setTimeout(paintPill, Metro.lead * 60000 / Metro.bpm + 150);
+  },
   toggle() {
     this.running = !this.running; this.last = performance.now();
-    if (this.running) { Awake.on(); clearInterval(this.iv); this.iv = setInterval(() => this.tick(), 250); Metro.ensure(); const warm = isWarm(this.cur()); if (warm) { this.switching = null; this.warmSetup(); } if (this.clocked()) Metro.start(Metro.beats); runLine(); }
-    else { Place.hold(); clearInterval(this.iv); if (Metro.on) Metro.stop(); Awake.pause(); }
-    this.paint();
+    if (this.running) { Awake.on(); clearInterval(this.iv); this.iv = setInterval(() => this.tick(), 250); Metro.ensure(); const warm = isWarm(this.cur()); if (warm) { this.switching = null; this.warmSetup(); } if (this.clocked()) this.count(); runLine(); }
+    else { Place.hold(); clearInterval(this.iv); if (Metro.on) Metro.stop(); Coach.stop(); Awake.pause(); }
+    this.paint(); paintPill();
   },
   tick() {
     const now = performance.now(); const dt = (now - this.last) / 1000; this.last = now;
-    if (Metro.on && Metro.lead && Metro.beatPos() < 0) return; // still counting in
+    if (Coach.arming || (Metro.on && Metro.lead && Metro.beatPos() < 0)) return; // still counting in
     const before = this.itemSec; this.itemSec += dt; if (before < 60 && this.itemSec >= 60) autoWip(this.plan.level === 'single' ? exById(this.cur()?.exId) : null);
     // after ~1/3 of a focus block at base tempo, suggest warming up the tempo
     const it = this.cur(), e = exById(it?.exId);
@@ -3620,20 +4166,21 @@ const Player = {
   },
   finishItem() {
     // pause & ask for rating
-    this.running = false; clearInterval(this.iv); Metro.stop(); this.paint(); Awake.pause(); this.rateSheet();
+    this.running = false; clearInterval(this.iv); Metro.stop(); Coach.stop(); this.paint(); paintPill(); Awake.pause(); this.rateSheet();
   },
   rateSheet() {
     const it = this.cur(); const e = exById(it.exId);
     if (!e) { this.commit({ exId: null, title: itemTitle(it), sec: this.itemSec }); return this.advance(); }
     let rating = 0; const bpm0 = Metro.bpm;
     openSheet(`<h3>${esc(e.name)}</h3><p class="muted small" style="margin-top:4px">${fmtTime(this.itemSec)} practiced. How did it go?</p>
-      <div class="rate" id="rt">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>
+      <div id="coachBox"></div><div class="rate" id="rt">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>
       <div class="row between small muted" style="margin-top:4px"><span>Rough</span><span>Clean</span></div>
       <label class="field" style="margin-top:14px"><span>Top clean tempo today (BPM)</span><div class="row"><button class="bstep" type="button" data-hold id="bm" data-d="-1">−</button><input class="input center" id="rbpm" type="number" inputmode="numeric" value="${bpm0}" style="font-weight:900;font-size:20px"><button class="bstep" type="button" data-hold id="bp" data-d="1">+</button></div></label>
       <div id="nextHint" class="hint">${e.currentBpm ? `Base tempo: ${e.currentBpm} BPM` : ''}</div>
       <label class="row" id="rbaseRow" style="margin:0 0 14px;display:none"><input type="checkbox" id="rbase" style="width:20px;height:20px"><span id="rbaseT"></span></label>
       <label class="field"><span>Note for next time</span><input class="input" id="rnote" placeholder="e.g. left hand rushes on beat 3"></label>
       <div class="row"><button class="btn grow" id="rmore">+2 min</button><button class="btn primary grow" id="rok">Next</button></div>`, bg => {
+      coachInto($('#coachBox', bg), e.id);
       const hint = () => {
         const b = +$('#rbpm', bg).value, base = e.currentBpm, row = $('#rbaseRow', bg);
         row.style.display = base && b && b !== base ? '' : 'none'; $('#rbaseT', bg).textContent = `Start at ${b} BPM next time`;
@@ -3667,12 +4214,12 @@ const Player = {
   },
   skip() {
     if (isWarm(this.cur())) { this.warmNext(); if (this.running) Metro.start(Metro.beats); return; }
-    const it = this.cur(); this.running = false; clearInterval(this.iv); Metro.stop();
+    const it = this.cur(); this.running = false; clearInterval(this.iv); Metro.stop(); Coach.stop();
     if (this.itemSec >= 20) return this.rateSheet();
     this.advance();
   },
   end() {
-    this.running = false; clearInterval(this.iv); Metro.stop();
+    this.running = false; clearInterval(this.iv); Metro.stop(); const heard = Coach.stop(); Promise.resolve(heard).then(() => { if (!this.plan) Coach.close(); });
     const before = UI._streakBefore ?? 0;
     this.persist();
     const si = streakInfo();
@@ -3687,7 +4234,7 @@ const Player = {
       if (this.entries.length) this.end(); else { this.teardown(); this.plan = null; back(); }
     });
   },
-  teardown() { this.running = false; clearInterval(this.iv); Metro.stop(); Metro.release(); Awake.release(); },
+  teardown() { this.running = false; clearInterval(this.iv); Metro.stop(); Coach.close(); Metro.release(); Awake.release(); },
   paintTimer() {
     const el = $('#ptimer'); if (!el || !this.plan) return; let rem = this.target() - this.itemSec;
     if (isWarm(this.cur())) { rem = Math.max(0, rem); const n = $('#nextin'); if (n) n.textContent = `in ${Math.ceil(rem)} s`; }
@@ -3729,7 +4276,7 @@ function warmView() {
     <div class="orb-row" data-tb><div class="orb-side"><button data-hold class="one" data-a="mBpm" data-d="-1" aria-label="1 BPM slower">−</button></div>
       <button class="orb" id="orb" data-tempo aria-label="Type the tempo"><i class="flash"></i><b class="orb-count" id="orbCount"></b><span class="orb-bpm" id="mbpm" data-num>${Metro.bpm}</span><span class="orb-l">BPM${icon('edit')}</span><span class="orb-t" id="ptimer">${fmtTime(P.target() - P.itemSec)}</span>${many ? `<span class="orb-l">Round ${P.round}${p.warm.rounds ? `/${p.warm.rounds}` : ''}</span>` : ''}</button>
       <div class="orb-side"><button data-hold data-plus class="one" data-a="mBpm" data-d="1" aria-label="1 BPM faster">+</button></div></div>
-    <div class="pat">${warmPattern(e, it, true)}</div>
+    <div id="coachPill">${coachPill()}</div><div class="pat">${warmPattern(e, it, true)}</div>
     <div class="next-up" id="nextup" aria-live="polite">${soon ? warmNextHTML() : ''}</div>
     <div class="warm-foot"><div class="row between">${pMinStep(it)}<div class="small muted ell" id="nextline" style="text-align:right">${n ? `Next: ${esc(itemTitle(n.it))}` : 'Last one'}</div></div>
       <div class="row small" style="margin-top:8px"><span class="muted" style="font-weight:800">Click</span><div class="seg grow" style="padding:3px">${[['off', 'Off'], ['beat', 'Beat'], ['sub', '+ subdivision']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" style="min-height:30px" data-a="wClick" data-k="${k}">${l}</button>`).join('')}</div></div></div>
@@ -3797,7 +4344,7 @@ VIEWS.session = () => {
       <div class="beats" id="mbeats">${[...Array(Metro.beats)].map((_, i) => `<i class="${i === 0 ? 'acc' : ''}"></i>`).join('')}</div>
       <div class="row"><button class="btn small grow ${Player.clickOn() ? 'primary' : ''}" id="mtoggle" data-a="mToggle">${metroIcon(Player.clickOn())} Click</button>
         <div class="seg grow" style="padding:3px">${[[1, '♩'], [2, '♪♪'], [3, '3'], [4, '4']].map(([n, l]) => `<button class="${Metro.sub === n ? 'on' : ''}" style="min-height:30px" data-a="mSub" data-n="${n}">${l}</button>`).join('')}</div></div>
-      ${e && (e.currentBpm || e.startBpm) ? autoTempoHTML(e, 'player') : ''}
+      <div id="coachPill">${coachPill()}</div>${e && (e.currentBpm || e.startBpm) ? autoTempoHTML(e, 'player') : ''}
     </div>` : ''}
     <div class="ctrl"><button class="btn primary grow" id="pplay" data-a="pToggle" style="min-height:58px;font-size:18px">${P.running ? icon('pause') + ' Pause' : icon('play') + (P.itemSec > 0 ? ' Resume' : ' Start')}</button>
       <button class="btn" data-a="pDone" style="min-height:58px" aria-label="Done with this one">${icon('check')}</button>
@@ -3837,10 +4384,11 @@ VIEWS.summary = () => {
     <h1>${s.grew ? `${s.streak}-day streak!` : s.doneToday ? 'Session done!' : 'Nice work!'}</h1>
     <p class="muted">${s.grew ? 'Your chain just got longer.' : s.doneToday ? 'Daily goal reached. See you tomorrow.' : `${Math.ceil((goalMin() * 60 - s.todaySec) / 60)} more minutes today to count it for your streak.`}</p></div>
     <div class="stats"><div class="stat"><div class="v">${fmtMin(s.totalSec)}</div><div class="k">This session</div></div><div class="stat"><div class="v">${fmtMin(s.realSec)}</div><div class="k">Today total</div></div></div>
-    <h2>What you played</h2>
+    <div id="coachSum"></div><h2>What you played</h2>
     ${s.entries.map(x => { const e = exById(x.exId); return `<div class="plan-item"><div class="kind"></div><div class="grow"><h3>${esc(e?.name || x.title || 'Free practice')}</h3><div class="small muted">${fmtTime(x.sec)}${x.bpm ? ` · ${x.bpm} BPM` : ''}${x.rating ? ` · ${'●'.repeat(x.rating)}${'○'.repeat(5 - x.rating)}` : ''}</div></div>${x.base && x.bpm && x.bpm > x.base ? `<span class="pill pad">+${x.bpm - x.base}</span>` : ''}</div>`; }).join('')}
     <button class="btn primary block" style="margin-top:20px" data-a="back">Done</button></div>`;
 };
+VIEWS.summary.after = () => { coachSummary(); };
 
 /* ================= PROGRESS ================= */
 function lineChart(series, labels, goal) {
@@ -3919,9 +4467,9 @@ document.addEventListener('visibilitychange', () => {
 /* ================= STAGE (motivation game, test version) ================= */
 const coachTab = () => cur()?.kind === 'drums';
 ICONS.wave ||= '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>';
-VIEWS.coach = () => `<iframe class="game-frame" id="coachFrame" src="coach.html?v=2.39" allow="microphone; autoplay; clipboard-write; web-share; screen-wake-lock" title="Coach"></iframe>`;
+VIEWS.coach = () => `<iframe class="game-frame" id="coachFrame" src="coach.html?v=2.42" allow="microphone; autoplay; clipboard-write; web-share; screen-wake-lock" title="Coach"></iframe>`;
 VIEWS.coach.after = () => { if (Metro.on) Metro.stop(); const f = $('#coachFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.title.includes('coach')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Coach</h1></div><div class="empty">The file coach.html is missing next to index.html. Upload it too and Coach comes back.</div></div>'; } catch (e) { } }; };
-VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.39" title="Stage"></iframe>`;
+VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.42" title="Stage"></iframe>`;
 VIEWS.stage.after = () => { const f = $('#gameFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.getElementById('stView')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Stage</h1></div><div class="empty">The file game.html is missing next to index.html. Upload it too and Stage comes back.</div></div>'; } catch (e) { } }; };
 window.steadify = { get S() { return S; }, save: () => save(), cur: () => cur(), LOGS: () => LOGS(), songStats, career: () => careerNow(allFans()), fans: () => allFans(), gigs: () => gigs(), today: () => dayKey(), takePosters: () => { const v = UI.openPosters; UI.openPosters = false; return !!v; }, ACCENTS, switchInst: () => A.switchInst() };
 
@@ -4060,7 +4608,7 @@ A.resetAll = () => confirmSheet('Delete all exercises, routines and history? Thi
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 A.exportData = async () => {
   const media = {}; for (const e of S.exercises) for (const m of exImages(e)) { const b = await DB.get('media', m); if (b) media[m] = await blobToDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'steadify', version: 1, exportedAt: new Date().toISOString(), state: S, media })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'steadify', version: 1, exportedAt: new Date().toISOString(), state: S, media, coach: localStorage.getItem('steadify-coach-v1') || undefined })], { type: 'application/json' });
   const fname = `steadify-backup-${dayKey()}.json`;
   try { const f = new File([blob], fname, { type: 'application/json' }); if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'steadify backup' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
@@ -4073,7 +4621,7 @@ async function importData(file) {
     if (j.app !== 'steadify' || !j.state) throw 0;
     confirmSheet('Replace current data with this backup?', 'Import', async () => {
       for (const [id, url] of Object.entries(j.media || {})) { const b = await (await fetch(url)).blob(); await DB.put('media', id, b); }
-      S = Object.assign({ instruments: [], exercises: [], routines: [], logs: [], plans: [] }, j.state); S.settings = Object.assign(defaultSettings(), S.settings); S.exercises.forEach(e => { delete e.nfShot; delete e.nfWide; }); migrateInstruments(); save(); toast('Backup imported'); go('today');
+      S = Object.assign({ instruments: [], exercises: [], routines: [], logs: [], plans: [] }, j.state); S.settings = Object.assign(defaultSettings(), S.settings); S.exercises.forEach(e => { delete e.nfShot; delete e.nfWide; }); migrateInstruments(); save(); if (typeof j.coach === 'string') try { JSON.parse(j.coach); localStorage.setItem('steadify-coach-v1', j.coach); } catch (e) { } toast('Backup imported'); go('today'); packSongs();
     });
   } catch (e) { toast("That file isn't a steadify backup"); }
 }
@@ -4108,7 +4656,7 @@ A.obDone = () => {
   const inst = newInstrument(o.kind, o.kind === 'custom' ? o.iname.trim() : null); inst.dailyGoal = o.goal;
   S.instruments.push(inst); S.settings.currentInst = inst.id;
   if (o.samples && SAMPLES[o.kind]?.length) addSamples(inst);
-  save(); go('today'); seedSongs();
+  save(); go('today'); seedSongs().then(() => packSongs());
 };
 
 /* ================= samples ================= */
@@ -4304,7 +4852,7 @@ function addSamples(inst = cur()) {
   S.exercises.forEach(e => { if (e.sample && e.descV !== 2 && SAMPLE_DESC[e.name] && OLD.includes((e.notes || '').trim())) { e.notes = SAMPLE_DESC[e.name]; e.descV = 2; } });
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => { });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claudeusercontent|claude\.ai/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => { });
-  render(); seedSongs().then(songsBack);
+  render(); seedSongs().then(songsBack).then(() => packSongs());
 })();
 
 </script>
