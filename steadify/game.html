@@ -1077,9 +1077,6 @@ function bedroom(){
   <path d="M312 224 H412 M312 238 H412" stroke="#8B70BE" stroke-width="2"/>
   <rect x="318" y="182" width="40" height="18" rx="8" fill="#F7F3FB" stroke="#B6ADC2" stroke-width="2"/>
   <rect x="312" y="252" width="6" height="12" fill="#3A271E"/>
-  <rect x="18" y="200" width="62" height="54" rx="5" fill="#2A2830" stroke="#4A4652" stroke-width="2"/>
-  <rect x="25" y="214" width="48" height="34" rx="3" fill="#3B3842"/>${Array.from({length:5},(_,i)=>`<path d="M27 ${218+i*6.5} H71" stroke="#2A2830" stroke-width="2"/>`).join("")}
-  ${[30,42,54,66].map(x=>`<circle cx="${x}" cy="207" r="2.4" fill="#C9CCD6"/>`).join("")}
   <ellipse cx="200" cy="304" rx="118" ry="20" fill="#5B3F6E"/><ellipse cx="200" cy="304" rx="96" ry="14" fill="none" stroke="#7A5A90" stroke-width="3"/><ellipse cx="200" cy="304" rx="70" ry="9" fill="none" stroke="#7A5A90" stroke-width="2"/>`;
 }
 function garage(){
@@ -1315,7 +1312,7 @@ function showBackstage(){document.getElementById('stView').style.display='none';
 function showStage(){document.getElementById('bsView').style.display='none';document.getElementById('stView').style.display='block';window.renderStage();window.scrollTo(0,0);}
 
 (function(){
-const RANKS={drums:["Pad Basher","Stick Dropper","Beat Chaser","Half-Time Cruiser","Pocket Keeper","Double-Kick Dabbler","Fill Overloader","Blast Beast","Chop Monster","Broken-Stick Legend"],
+const RANKS={drums:["Stick Dropper","Pad Basher","Beat Chaser","Half-Time Cruiser","Pocket Keeper","Double-Kick Dabbler","Fill Overloader","Blast Beast","Chop Monster","Broken-Stick Legend"],
   guitar:["String Snapper","Three-Chord Wonder","Power-Chord Tourist","Pentatonic Prisoner","Chugger","Riff Runner","Solo Hog","Shredder","Sweep-Picking Menace","Melted Fretboard"]};
 const THR=[0,5,15,35,70,125,200,325,500,800],CTHR=[0,150,500,1100,2000,3200,4800,7000,10000,14000,19000,26000,35000,50000];
 function realData(){

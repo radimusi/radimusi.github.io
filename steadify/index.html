@@ -3916,7 +3916,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= STAGE (motivation game, test version) ================= */
-VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.37" title="Stage"></iframe>`;
+VIEWS.stage = () => `<iframe class="game-frame" id="gameFrame" src="game.html?v=2.38" title="Stage"></iframe>`;
 VIEWS.stage.after = () => { const f = $('#gameFrame'); f.onload = () => { try { if (f.contentDocument && !f.contentDocument.getElementById('stView')) f.outerHTML = '<div class="wrap"><div class="topbar"><h1>Stage</h1></div><div class="empty">The file game.html is missing next to index.html. Upload it too and Stage comes back.</div></div>'; } catch (e) { } }; };
 window.steadify = { get S() { return S; }, save: () => save(), cur: () => cur(), LOGS: () => LOGS(), songStats, career: () => careerNow(allFans()), fans: () => allFans(), gigs: () => gigs(), today: () => dayKey(), takePosters: () => { const v = UI.openPosters; UI.openPosters = false; return !!v; }, ACCENTS, switchInst: () => A.switchInst() };
 
